@@ -227,7 +227,6 @@ function ListInput({ label, icon: Icon, value, count, onChange, onExport }: List
         <input
           ref={fileRef}
           type="file"
-          accept=".json,.html,.htm,.txt,application/json,text/html,text/plain"
           multiple
           className="hidden"
           onChange={handleFiles}
