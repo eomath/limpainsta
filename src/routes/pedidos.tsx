@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Download, Loader2, Send, Upload } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Send, Upload, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ResultsList } from "@/components/ResultsList";
+import { StatBadge } from "@/components/StatBadge";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
