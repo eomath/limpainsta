@@ -343,6 +343,9 @@ function ListInput({
         placeholder="Cole aqui o texto copiado do Instagram…"
         className="mt-3 min-h-56 resize-y font-mono text-xs"
       />
+      <p className="mt-2 text-xs text-muted-foreground">
+        Dica: você também pode arrastar o arquivo para dentro desta caixa.
+      </p>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <input
           ref={fileRef}

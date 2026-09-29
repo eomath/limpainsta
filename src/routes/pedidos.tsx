@@ -41,9 +41,9 @@ function PedidosPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const usernames = useMemo(() => parseUsernames(raw), [raw]);
 
-  const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
+  const [dragging, setDragging] = useState(false);
+
+  const processFiles = async (files: File[]) => {
     if (files.length === 0) return;
     setLoading(true);
     setError(null);
