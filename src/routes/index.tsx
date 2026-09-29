@@ -1,24 +1,204 @@
+import { useMemo, useState, useTransition } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Download, Instagram, Loader2, UserMinus, UserPlus, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
+import { StatBadge } from "@/components/StatBadge";
+import { ResultsList } from "@/components/ResultsList";
+import { downloadUsernames, findNotFollowingBack, parseUsernames } from "@/lib/instagram";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const TITLE = "Analisador de Seguidores do Instagram";
+const DESCRIPTION =
+  "Cole suas listas de seguidores e de quem você segue para descobrir, no seu próprio navegador, quem não te segue de volta.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [followersRaw, setFollowersRaw] = useState("");
+  const [followingRaw, setFollowingRaw] = useState("");
+  const [result, setResult] = useState<{
+    followers: string[];
+    following: string[];
+    notBack: string[];
+  } | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const previewFollowers = useMemo(() => parseUsernames(followersRaw), [followersRaw]);
+  const previewFollowing = useMemo(() => parseUsernames(followingRaw), [followingRaw]);
+  const canAnalyze = previewFollowers.length > 0 && previewFollowing.length > 0;
+
+  const handleAnalyze = () => {
+    startTransition(() => {
+      const followers = previewFollowers;
+      const following = previewFollowing;
+      setResult({ followers, following, notBack: findNotFollowingBack(followers, following) });
+    });
+  };
+
+  const handleReset = () => {
+    setFollowersRaw("");
+    setFollowingRaw("");
+    setResult(null);
+  };
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <main className="min-h-screen bg-background">
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
+        <header className="text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+            <Instagram className="size-3.5 text-primary" />
+            100% no seu navegador — nada é enviado para servidores
+          </span>
+          <h1 className="text-gradient-brand mt-5 text-4xl font-bold tracking-tight sm:text-5xl">
+            Quem não te segue de volta?
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground sm:text-base">
+            {DESCRIPTION}
+          </p>
+        </header>
+
+        <section className="mt-10 grid gap-4 md:grid-cols-2">
+          <ListInput
+            label="Quem te segue (Seguidores)"
+            icon={Users}
+            value={followersRaw}
+            count={previewFollowers.length}
+            onChange={setFollowersRaw}
+            onExport={() => downloadUsernames(previewFollowers, "seguidores.txt")}
+          />
+          <ListInput
+            label="Quem você segue (Seguindo)"
+            icon={UserPlus}
+            value={followingRaw}
+            count={previewFollowing.length}
+            onChange={setFollowingRaw}
+            onExport={() => downloadUsernames(previewFollowing, "seguindo.txt")}
+          />
+        </section>
+
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <Button
+            size="lg"
+            onClick={handleAnalyze}
+            disabled={!canAnalyze || isPending}
+            className="bg-gradient-brand shadow-elegant w-full px-8 text-base font-semibold text-primary-foreground sm:w-auto"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="size-4 animate-spin" /> Analisando…
+              </>
+            ) : (
+              "Analisar listas"
+            )}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            {canAnalyze
+              ? "Comparação instantânea, mesmo com listas enormes."
+              : "Cole as duas listas para liberar a análise."}
+          </p>
+        </div>
+
+        {result && (
+          <section className="mt-12" aria-live="polite">
+            <Separator className="mb-10" />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <StatBadge label="Seguidores" value={result.followers.length} icon={Users} />
+              <StatBadge label="Seguindo" value={result.following.length} icon={UserPlus} />
+              <StatBadge
+                label="Não te seguem de volta"
+                value={result.notBack.length}
+                icon={UserMinus}
+                tone="primary"
+              />
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold text-foreground">Não seguem de volta</h2>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => downloadUsernames(result.notBack, "nao-seguidores.txt")}
+                  disabled={result.notBack.length === 0}
+                >
+                  <Download className="size-4" /> Exportar não seguidores
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => downloadUsernames(result.followers, "seguidores.txt")}
+                >
+                  <Download className="size-4" /> Seguidores
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => downloadUsernames(result.following, "seguindo.txt")}
+                >
+                  <Download className="size-4" /> Seguindo
+                </Button>
+                <Button variant="ghost" size="sm" onClick={handleReset}>
+                  Limpar tudo
+                </Button>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <ResultsList usernames={result.notBack} />
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
+
+interface ListInputProps {
+  label: string;
+  icon: typeof Users;
+  value: string;
+  count: number;
+  onChange: (value: string) => void;
+  onExport: () => void;
+}
+
+function ListInput({ label, icon: Icon, value, count, onChange, onExport }: ListInputProps) {
+  const id = `list-${label.replace(/\s+/g, "-").toLowerCase()}`;
+
+  return (
+    <div className="shadow-card rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium text-foreground">
+          <Icon className="size-4 text-primary" />
+          {label}
+        </label>
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground tabular-nums">
+          {count.toLocaleString("pt-BR")} @
+        </span>
+      </div>
+      <Textarea
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="Cole aqui o texto copiado do Instagram…"
+        className="mt-3 min-h-56 resize-y font-mono text-xs"
       />
+      <div className="mt-3 flex justify-end">
+        <Button variant="outline" size="sm" onClick={onExport} disabled={count === 0}>
+          <Download className="size-4" /> Exportar lista
+        </Button>
+      </div>
     </div>
   );
 }
