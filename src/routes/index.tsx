@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Download, Instagram, Loader2, Upload, UserMinus, UserPlus, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  Download,
+  FileText,
+  Instagram,
+  Loader2,
+  Upload,
+  UserMinus,
+  UserPlus,
+  Users,
+} from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -115,9 +126,24 @@ function Index() {
           </Link>
         </header>
 
-        <section className="mt-10 grid gap-4 md:grid-cols-2">
+        <Alert className="border-primary/30 bg-card">
+          <AlertTriangle className="size-4 text-primary" />
+          <AlertTitle className="text-foreground">Verifique o nome dos arquivos</AlertTitle>
+          <AlertDescription className="text-muted-foreground">
+            Confira se o arquivo carregado é o certo:{" "}
+            <strong className="font-medium text-foreground">followers_1.json</strong> para "Quem te
+            segue" e <strong className="font-medium text-foreground">following.json</strong> para
+            "Quem você segue". Se trocar de mão, as contagens saem erradas. Não tem os arquivos?{" "}
+            <Link to="/exportar" className="font-medium text-primary underline-offset-4 hover:underline">
+              Veja como exportar do Instagram →
+            </Link>
+          </AlertDescription>
+        </Alert>
+
+        <section className="mt-4 grid gap-4 md:grid-cols-2">
           <ListInput
             label="Quem te segue (Seguidores)"
+            fileName="followers_1.json"
             icon={Users}
             value={followersRaw}
             count={previewFollowers.length}
@@ -126,6 +152,7 @@ function Index() {
           />
           <ListInput
             label="Quem você segue (Seguindo)"
+            fileName="following.json"
             icon={UserPlus}
             value={followingRaw}
             count={previewFollowing.length}
@@ -222,6 +249,7 @@ function Index() {
 
 interface ListInputProps {
   label: string;
+  fileName: string;
   icon: typeof Users;
   value: string;
   count: number;
@@ -229,7 +257,15 @@ interface ListInputProps {
   onExport: () => void;
 }
 
-function ListInput({ label, icon: Icon, value, count, onChange, onExport }: ListInputProps) {
+function ListInput({
+  label,
+  fileName,
+  icon: Icon,
+  value,
+  count,
+  onChange,
+  onExport,
+}: ListInputProps) {
   const id = `list-${label.replace(/\s+/g, "-").toLowerCase()}`;
   const fileRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
@@ -267,8 +303,12 @@ function ListInput({ label, icon: Icon, value, count, onChange, onExport }: List
           {count.toLocaleString("pt-BR")} @
         </span>
       </div>
-      <Textarea
-        id={id}
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <FileText className="size-3.5 text-primary" />
+          Arquivo do Instagram: <code className="font-mono text-foreground">{fileName}</code>
+        </p>
+        <Textarea
+          id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Cole aqui o texto copiado do Instagram…"
