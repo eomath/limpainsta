@@ -18,6 +18,11 @@ const TITLE = "Analisador de Seguidores do Instagram";
 const DESCRIPTION =
   "Cole suas listas de seguidores e de quem você segue para descobrir, no seu próprio navegador, quem não te segue de volta.";
 
+/** Shortest time the loading animation stays on screen, so it never just flashes. */
+const MIN_ANALYSIS_MS = 1200;
+/** Delay that lets the browser paint the loading animation before computing. */
+const PAINT_DELAY_MS = 50;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -150,6 +155,15 @@ function Index() {
               : "Cole as duas listas para liberar a análise."}
           </p>
         </div>
+
+        {analyzing && (
+          <div className="mt-10">
+            <AnalyzingPanel
+              followers={previewFollowers.length}
+              following={previewFollowing.length}
+            />
+          </div>
+        )}
 
         {result && (
           <section className="mt-12" aria-live="polite">
