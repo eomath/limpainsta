@@ -126,7 +126,7 @@ function Index() {
           </Link>
         </header>
 
-        <Alert className="border-primary/30 bg-card">
+        <Alert className="mt-2 border-primary/30 bg-card">
           <AlertTriangle className="size-4 text-primary" />
           <AlertTitle className="text-foreground">Verifique o nome dos arquivos</AlertTitle>
           <AlertDescription className="text-muted-foreground">
