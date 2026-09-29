@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, useTransition } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, Instagram, Loader2, Upload, UserMinus, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -71,6 +71,12 @@ function Index() {
           <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground sm:text-base">
             {DESCRIPTION}
           </p>
+          <Link
+            to="/exportar"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Não tem as listas? Veja como exportar do Instagram →
+          </Link>
         </header>
 
         <section className="mt-10 grid gap-4 md:grid-cols-2">
