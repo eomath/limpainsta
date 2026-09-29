@@ -3,7 +3,6 @@
  * Everything runs client-side so very large lists stay fast.
  */
 
-const USERNAME_RE = /@?([a-zA-Z0-9._]{1,30})/g;
 
 /** Words commonly pasted along with follower lists that are not usernames. */
 const NOISE = new Set([
@@ -30,29 +29,61 @@ const NOISE = new Set([
   "you",
 ]);
 
+const VALID_USERNAME = /^[a-z0-9._]{1,30}$/;
+const PROFILE_PIC_RE = /(?:foto do perfil de|profile picture of)\s+@?([a-zA-Z0-9._]{1,30})|@?([a-zA-Z0-9._]{1,30})'s profile picture/i;
+const URL_RE = /instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]{1,30})/gi;
+
+/** Normalizes a candidate and returns it if it is a plausible username. */
+function normalize(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const c = raw.toLowerCase().replace(/^\.+|\.+$/g, "");
+  if (c.length < 2 || !VALID_USERNAME.test(c)) return null;
+  if (/^\d+$/.test(c) || NOISE.has(c)) return null;
+  return c;
+}
+
 /**
- * Extracts valid Instagram usernames from arbitrary pasted text.
- * Duplicates are removed while preserving first-seen order.
+ * Extracts Instagram usernames from pasted text.
+ * Instagram copies show a username line followed by a display-name line
+ * ("João Silva"). Only whole lines that look like a username are kept:
+ * a single token, no spaces and no uppercase (Instagram usernames are always
+ * lowercase) unless explicitly prefixed with "@". Profile URLs and
+ * "Foto do perfil de X" lines are also recognized.
  */
 export function parseUsernames(raw: string): string[] {
   if (!raw) return [];
   const seen = new Set<string>();
   const out: string[] = [];
-
-  for (const line of raw.split(/\r?\n/)) {
-    const matches = line.matchAll(USERNAME_RE);
-    for (const match of matches) {
-      const candidate = match[1]?.toLowerCase().replace(/^[._]+|[._]+$/g, "");
-      if (!candidate) continue;
-      if (candidate.length < 2) continue;
-      if (/^\d+$/.test(candidate)) continue; // pure numbers (dates, counts)
-      if (NOISE.has(candidate)) continue;
-      if (seen.has(candidate)) continue;
-      seen.add(candidate);
-      out.push(candidate);
+  const add = (v: string | undefined) => {
+    const n = normalize(v);
+    if (n && !seen.has(n)) {
+      seen.add(n);
+      out.push(n);
     }
-  }
+  };
 
+  for (const rawLine of raw.split(/\r?\n|,|;|\t/)) {
+    const line = rawLine.trim().replace(/\s*[·•]\s*(seguir|follow|verificado|verified).*$/i, "");
+    if (!line) continue;
+
+    const urls = [...line.matchAll(URL_RE)];
+    if (urls.length) {
+      urls.forEach((m) => add(m[1]));
+      continue;
+    }
+    const pic = line.match(PROFILE_PIC_RE);
+    if (pic) {
+      add(pic[1] ?? pic[2]);
+      continue;
+    }
+    if (/\s/.test(line)) {
+      // Multiple tokens: accept only explicit @mentions.
+      for (const m of line.matchAll(/@([a-zA-Z0-9._]{1,30})/g)) add(m[1]);
+      continue;
+    }
+    if (line.startsWith("@")) add(line.slice(1));
+    else if (line === line.toLowerCase()) add(line);
+  }
   return out;
 }
 
