@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ResultsList } from "@/components/ResultsList";
 import { StatBadge } from "@/components/StatBadge";
+import { ZipDropZone } from "@/components/ZipDropZone";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
@@ -80,6 +81,11 @@ function PedidosPage() {
     void processFiles(Array.from(event.dataTransfer.files));
   };
 
+  const handleZipRequests = (requests: string) => {
+    setError(null);
+    setRaw((prev) => (prev.trim() ? `${prev}\n${requests}` : requests));
+  };
+
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
@@ -106,6 +112,12 @@ function PedidosPage() {
             </Link>
           </p>
         </header>
+
+        <ZipDropZone
+          mode="requests"
+          requestsPattern={REQUESTS_FILE_RE}
+          onRequestLoaded={handleZipRequests}
+        />
 
         <section
           className={`shadow-card mt-10 rounded-xl border bg-card p-4 transition-colors ${
