@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, Instagram, Loader2, Upload, UserMinus, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { StatBadge } from "@/components/StatBadge";
 import { ResultsList } from "@/components/ResultsList";
+import { AnalyzingPanel } from "@/components/AnalyzingPanel";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
@@ -16,6 +17,11 @@ import {
 const TITLE = "Analisador de Seguidores do Instagram";
 const DESCRIPTION =
   "Cole suas listas de seguidores e de quem você segue para descobrir, no seu próprio navegador, quem não te segue de volta.";
+
+/** Shortest time the loading animation stays on screen, so it never just flashes. */
+const MIN_ANALYSIS_MS = 1200;
+/** Delay that lets the browser paint the loading animation before computing. */
+const PAINT_DELAY_MS = 50;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,24 +43,48 @@ function Index() {
     following: string[];
     notBack: string[];
   } | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [analyzing, setAnalyzing] = useState(false);
+  const timers = useRef<number[]>([]);
 
   const previewFollowers = useMemo(() => parseUsernames(followersRaw), [followersRaw]);
   const previewFollowing = useMemo(() => parseUsernames(followingRaw), [followingRaw]);
   const canAnalyze = previewFollowers.length > 0 && previewFollowing.length > 0;
 
+  // Drop any scheduled step if the user leaves the page mid-analysis.
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach((id) => window.clearTimeout(id));
+  }, []);
+
   const handleAnalyze = () => {
-    startTransition(() => {
+    if (!canAnalyze) return;
+    setResult(null);
+    setAnalyzing(true);
+    const startedAt = Date.now();
+
+    // Yield a frame so the loading animation actually paints before the
+    // (synchronous) comparison blocks the thread.
+    const paintId = window.setTimeout(() => {
       const followers = previewFollowers;
       const following = previewFollowing;
-      setResult({ followers, following, notBack: findNotFollowingBack(followers, following) });
-    });
+      const notBack = findNotFollowingBack(followers, following);
+      const hold = Math.max(0, MIN_ANALYSIS_MS - (Date.now() - startedAt));
+      const doneId = window.setTimeout(() => {
+        setResult({ followers, following, notBack });
+        setAnalyzing(false);
+      }, hold);
+      timers.current.push(doneId);
+    }, PAINT_DELAY_MS);
+    timers.current.push(paintId);
   };
 
   const handleReset = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
     setFollowersRaw("");
     setFollowingRaw("");
     setResult(null);
+    setAnalyzing(false);
   };
 
   return (
@@ -108,12 +138,12 @@ function Index() {
           <Button
             size="lg"
             onClick={handleAnalyze}
-            disabled={!canAnalyze || isPending}
+            disabled={!canAnalyze || analyzing}
             className="bg-gradient-brand shadow-elegant w-full px-8 text-base font-semibold text-primary-foreground sm:w-auto"
           >
-            {isPending ? (
+            {analyzing ? (
               <>
-                <Loader2 className="size-4 animate-spin" /> Analisando…
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> Analisando…
               </>
             ) : (
               "Analisar listas"
@@ -125,6 +155,15 @@ function Index() {
               : "Cole as duas listas para liberar a análise."}
           </p>
         </div>
+
+        {analyzing && (
+          <div className="mt-10">
+            <AnalyzingPanel
+              followers={previewFollowers.length}
+              following={previewFollowing.length}
+            />
+          </div>
+        )}
 
         {result && (
           <section className="mt-12" aria-live="polite">
