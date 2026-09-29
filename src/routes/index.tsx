@@ -151,6 +151,20 @@ function Index() {
           </AlertDescription>
         </Alert>
 
+        <ZipDropZone
+          followersPattern={FOLLOWERS_ZIP}
+          followingPattern={FOLLOWING_ZIP}
+          onLoaded={(followers, following) => {
+            setResult(null);
+            if (followers.trim()) setFollowersRaw(followers);
+            if (following.trim()) setFollowingRaw(following);
+          }}
+        />
+
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          …ou, se preferir, envie os arquivos .json separados abaixo:
+        </p>
+
         <section className="mt-4 grid gap-4 md:grid-cols-2">
           <ListInput
             label="Quem te segue (Seguidores)"
