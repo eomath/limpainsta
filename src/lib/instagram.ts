@@ -90,11 +90,14 @@ function collectFromJson(node: unknown, out: string[]): void {
   }
   if (!node || typeof node !== "object") return;
   const obj = node as Record<string, unknown>;
-  if (typeof obj.href === "string") {
-    for (const m of obj.href.matchAll(PROFILE_URL_RE)) out.push(m[1]);
+  const href = obj["href"];
+  const value = obj["value"];
+  const title = obj["title"];
+  if (typeof href === "string") {
+    for (const m of href.matchAll(PROFILE_URL_RE)) if (m[1]) out.push(m[1]);
   }
-  if (typeof obj.value === "string") out.push(obj.value);
-  if (typeof obj.title === "string" && obj.title) out.push(obj.title);
+  if (typeof value === "string") out.push(value);
+  if (typeof title === "string" && title) out.push(title);
   Object.values(obj).forEach((v) => collectFromJson(v, out));
 }
 
@@ -116,7 +119,8 @@ export async function extractUsernamesFromFile(file: File): Promise<string> {
   }
   if (found.length === 0) {
     for (const m of text.matchAll(PROFILE_URL_RE)) {
-      if (!RESERVED_PATHS.has(m[1].toLowerCase())) found.push(m[1]);
+      const name = m[1];
+      if (name && !RESERVED_PATHS.has(name.toLowerCase())) found.push(name);
     }
   }
   if (found.length === 0) return text;
