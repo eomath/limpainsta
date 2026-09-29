@@ -130,7 +130,7 @@ function Index() {
             to="/pedidos"
             className="mt-2 block text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Ver pedidos para seguir pendentes →
+            Veja quem você pediu para seguir e ainda está pendente →
           </Link>
         </header>
 
