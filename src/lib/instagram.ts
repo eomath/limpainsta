@@ -200,3 +200,29 @@ export async function extractUsernamesFromFile(file: File): Promise<string> {
     .map((u) => `@${u}`)
     .join("\n");
 }
+
+/**
+ * Reads the whole Instagram export .zip and extracts usernames only from
+ * the entries whose path matches `pattern` (e.g. pending follow requests).
+ * Returns an empty string when no matching entry is found.
+ */
+export async function extractUsernamesFromZip(file: File, pattern: RegExp): Promise<string> {
+  const { unzipSync } = await import("fflate");
+  const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
+    filter: (f) => pattern.test(f.name) && /\.(json|html?)$/i.test(f.name),
+  });
+  const decoder = new TextDecoder();
+  const parts = await Promise.all(
+    Object.entries(entries).map(([name, data]) =>
+      extractUsernamesFromFile(new File([decoder.decode(data)], name.split("/").pop() ?? name)),
+    ),
+  );
+  return parts.filter((p) => p.trim()).join("\n");
+}
+
+/** True when the file looks like a ZIP archive (by name or magic bytes). */
+export async function isZipFile(file: File): Promise<boolean> {
+  if (/\.zip$/i.test(file.name)) return true;
+  const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  return head[0] === 0x50 && head[1] === 0x4b;
+}

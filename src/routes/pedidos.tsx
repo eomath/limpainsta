@@ -4,7 +4,16 @@ import { ArrowLeft, Download, Loader2, Send, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ResultsList } from "@/components/ResultsList";
-import { downloadUsernames, extractUsernamesFromFile, parseUsernames } from "@/lib/instagram";
+import {
+  downloadUsernames,
+  extractUsernamesFromFile,
+  extractUsernamesFromZip,
+  isZipFile,
+  parseUsernames,
+} from "@/lib/instagram";
+
+/** Files inside the Instagram export that hold sent follow requests. */
+const REQUESTS_FILE_RE = /(pending_follow_requests|recent_follow_requests|follow_requests_sent)/i;
 
 const TITLE = "Pedidos para seguir pendentes no Instagram";
 const DESCRIPTION =
@@ -38,10 +47,16 @@ function PedidosPage() {
     setLoading(true);
     setError(null);
     try {
-      const parts = await Promise.all(files.map(extractUsernamesFromFile));
+      const parts = await Promise.all(
+        files.map(async (f) =>
+          (await isZipFile(f)) ? extractUsernamesFromZip(f, REQUESTS_FILE_RE) : extractUsernamesFromFile(f),
+        ),
+      );
       const merged = parts.filter(Boolean).join("\n");
       if (!merged.trim()) {
-        setError("Nenhum perfil encontrado no arquivo.");
+        setError(
+          "Nenhum pedido encontrado. Use o arquivo pending_follow_requests (ou recent_follow_requests) da pasta \"Seguidores e seguindo\", ou o .zip inteiro do Instagram.",
+        );
         return;
       }
       setRaw((prev) => (prev.trim() ? `${prev}\n${merged}` : merged));
