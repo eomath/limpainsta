@@ -254,6 +254,7 @@ function Index() {
 interface ListInputProps {
   label: string;
   fileName: string;
+  hint?: string;
   icon: typeof Users;
   value: string;
   count: number;
@@ -264,6 +265,7 @@ interface ListInputProps {
 function ListInput({
   label,
   fileName,
+  hint,
   icon: Icon,
   value,
   count,
