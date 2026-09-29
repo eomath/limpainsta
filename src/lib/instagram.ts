@@ -190,6 +190,23 @@ function collectFromJson(node: unknown, out: string[]): void {
   Object.values(obj).forEach((v) => collectFromJson(v, out));
 }
 
+/** Reads `{ label: "Username", value: "x" }` style entries from newer exports. */
+function collectLabeledJson(node: unknown, out: string[]): void {
+  if (Array.isArray(node)) {
+    node.forEach((n) => collectLabeledJson(n, out));
+    return;
+  }
+  if (!node || typeof node !== "object") return;
+  const obj = node as Record<string, unknown>;
+  const label = typeof obj["label"] === "string" ? obj["label"].toLowerCase() : "";
+  const value = typeof obj["value"] === "string" ? obj["value"].trim().replace(/^@/, "") : "";
+  if (/user ?name|nome de usu/.test(label) && VALID_USERNAME.test(value.toLowerCase())) {
+    out.push(value);
+    return;
+  }
+  Object.values(obj).forEach((v) => collectLabeledJson(v, out));
+}
+
 /**
  * Extracts usernames from an uploaded file (.json / .html from the Instagram
  * data export, or plain .txt). Returns one username per line.
@@ -198,24 +215,30 @@ export async function extractUsernamesFromFile(file: File): Promise<string> {
   const text = await file.text();
   const found: string[] = [];
   const trimmed = text.trim();
+  const isJson = trimmed.startsWith("{") || trimmed.startsWith("[");
+  const isHtml = /<html|<a\s|<div/i.test(trimmed.slice(0, 5000));
 
-  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+  if (isJson) {
     try {
-      collectFromJson(JSON.parse(trimmed), found);
+      const data: unknown = JSON.parse(trimmed);
+      collectFromJson(data, found);
+      // Newer export formats (label_values etc.): read any "Username" value.
+      if (found.length === 0) collectLabeledJson(data, found);
     } catch {
       // Not valid JSON; fall through to URL / text extraction.
     }
   }
-  if (found.length === 0) {
-    // HTML export: only read link targets, not page chrome/footer text.
-    const hrefs = [...text.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1] ?? "");
-    const sources = hrefs.length ? hrefs : text.split(/\s+/);
-    for (const src of sources) {
-      const name = usernameFromHref(src);
+  if (found.length === 0 && (isJson || isHtml)) {
+    // Read every Instagram profile link in the file, never the raw text.
+    for (const m of text.matchAll(/https?:\\?\/\\?\/(?:www\.)?instagram\.com\\?\/[^"'\s<>]+/gi)) {
+      const name = usernameFromHref(m[0].replace(/\\\//g, "/"));
       if (name) found.push(name);
     }
   }
-  if (found.length === 0) return text;
+  if (found.length === 0) {
+    // Only plain text files are pasted as-is; JSON/HTML never dump raw content.
+    return isJson || isHtml ? "" : text;
+  }
   // Prefix with "@" so values from the official export are trusted as-is.
   return parseUsernames(found.map((u) => `@${u.replace(/^@/, "")}`).join("\n"))
     .map((u) => `@${u}`)
