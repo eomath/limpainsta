@@ -133,7 +133,10 @@ function Index() {
             Confira se o arquivo carregado é o certo:{" "}
             <strong className="font-medium text-foreground">followers_1.json</strong> para "Quem te
             segue" e <strong className="font-medium text-foreground">following.json</strong> para
-            "Quem você segue". Se trocar de mão, as contagens saem erradas. Não tem os arquivos?{" "}
+            "Quem você segue". Se você tem mais de 10 mil seguidores, o Instagram cria também{" "}
+            <strong className="font-medium text-foreground">followers_2.json</strong>,{" "}
+            <strong className="font-medium text-foreground">followers_3.json</strong>… — carregue
+            todos em "Quem te segue", senão a conta sai errada. Não tem os arquivos?{" "}
             <Link to="/exportar" className="font-medium text-primary underline-offset-4 hover:underline">
               Veja como exportar do Instagram →
             </Link>
@@ -143,7 +146,8 @@ function Index() {
         <section className="mt-4 grid gap-4 md:grid-cols-2">
           <ListInput
             label="Quem te segue (Seguidores)"
-            fileName="followers_1.json"
+            fileName="followers_1.json, followers_2.json…"
+            hint="Mais de 10 mil seguidores? O Instagram divide em vários arquivos — selecione todos juntos (Ctrl ou Shift + clique). Repetidos são removidos."
             icon={Users}
             value={followersRaw}
             count={previewFollowers.length}
@@ -307,6 +311,7 @@ function ListInput({
           <FileText className="size-3.5 text-primary" />
           Arquivo do Instagram: <code className="font-mono text-foreground">{fileName}</code>
         </p>
+        {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
         <Textarea
           id={id}
         value={value}
