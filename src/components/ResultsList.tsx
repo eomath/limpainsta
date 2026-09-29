@@ -23,9 +23,14 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
   const [oneByOne, setOneByOne] = useState(false);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    // Normalize: ignore "@", spaces, profile URLs and letter case.
+    const q = query
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
+      .replace(/[@\s/]/g, "");
     if (!q) return usernames;
-    return usernames.filter((u) => u.includes(q));
+    return usernames.filter((u) => u.toLowerCase().replace(/^@/, "").includes(q));
   }, [usernames, query]);
 
   const shown = filtered.slice(0, visible);
