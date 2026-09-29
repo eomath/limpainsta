@@ -101,7 +101,8 @@ function PedidosPage() {
               <Send className="size-4 text-primary" /> Pedidos enviados
             </label>
             <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground tabular-nums">
-              {usernames.length.toLocaleString("pt-BR")} @
+              {usernames.length.toLocaleString("pt-BR")}{" "}
+              {usernames.length === 1 ? "pedido" : "pedidos"}
             </span>
           </div>
           <Textarea
