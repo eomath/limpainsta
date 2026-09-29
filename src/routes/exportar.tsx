@@ -6,6 +6,9 @@ import {
   Download,
   FileArchive,
   FileJson,
+  FolderDown,
+  FolderOpen,
+  FolderSearch,
   Globe,
   Instagram,
   Mail,
@@ -111,6 +114,30 @@ const MOBILE_STEPS: Step[] = [
   },
 ];
 
+const ZIP_STEPS: Step[] = [
+  {
+    icon: FolderDown,
+    title: "Encontre o .zip baixado",
+    text: "No computador, ele costuma estar na pasta \"Downloads\" (nome parecido com \"instagram-seuusuario-data.zip\"). No celular, procure no app \"Arquivos\" ou \"Meus Arquivos\", na pasta de downloads.",
+  },
+  {
+    icon: FolderOpen,
+    title: "Extraia o .zip",
+    text: "No Windows: clique com o botão direito no arquivo → \"Extrair tudo...\" → \"Extrair\". No Mac: dê dois cliques no .zip e a pasta aparece do lado. No celular: toque no .zip e escolha \"Extrair\" ou \"Descompactar\".",
+  },
+  {
+    icon: FolderSearch,
+    title: "Abra as pastas até chegar nos arquivos",
+    text: "Dentro da pasta extraída, abra a pasta \"connections\" e depois \"followers_and_following\" (em alguns arquivos o caminho já começa direto em \"followers_and_following\").",
+  },
+  {
+    icon: FileJson,
+    title: "Pegue os dois arquivos .json",
+    text: "Lá dentro estão followers_1.json (quem te segue) e following.json (quem você segue). São esses dois que você carrega no analisador — se houver followers_2.json, followers_3.json etc., pode carregar todos.",
+    tip: "Não consegue abrir o .json para conferir? Normal — esses arquivos não abrem como texto comum. Não precisa abrir: é só carregar direto no analisador.",
+  },
+];
+
 const FINAL_STEP: Step = {
   icon: CheckCircle2,
   title: "Pronto! Você tem as duas listas completas",
@@ -173,6 +200,19 @@ function ExportarPage() {
         <div className="mt-4">
           <StepList steps={[FINAL_STEP]} label="resultado da exportação" numbered={false} />
         </div>
+
+        <section className="mt-12">
+          <h2 className="text-center text-2xl font-bold tracking-tight text-foreground">
+            Já baixou o .zip? Veja como chegar nos arquivos
+          </h2>
+          <p className="mx-auto mt-2 max-w-xl text-center text-sm text-muted-foreground">
+            O Instagram manda tudo dentro de um arquivo compactado. Siga estes passos para
+            extrair e encontrar os arquivos <code className="rounded bg-muted px-1.5 py-0.5 text-xs">.json</code> das listas.
+          </p>
+          <div className="mt-6">
+            <StepList steps={ZIP_STEPS} label="passos para extrair o arquivo baixado" />
+          </div>
+        </section>
 
         <section className="mt-10 rounded-xl border border-border bg-card p-6 text-center">
           <Instagram className="mx-auto size-8 text-primary" />
