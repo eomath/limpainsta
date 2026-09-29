@@ -62,27 +62,57 @@ export function parseUsernames(raw: string): string[] {
     }
   };
 
-  for (const rawLine of raw.split(/\r?\n|,|;|\t/)) {
-    const line = rawLine.trim().replace(/\s*[·•]\s*(seguir|follow|verificado|verified).*$/i, "");
-    if (!line) continue;
+  const lines = raw
+    .split(/\r?\n|,|;|\t/)
+    .map((l) => l.trim().replace(/\s*[·•]\s*(seguir|follow|verificado|verified).*$/i, ""))
+    .filter((l) => l && !/^[·•]$/.test(l) && !NOISE.has(l.toLowerCase()));
 
+  // 1) Most reliable signals: profile URLs and "Foto do perfil de X".
+  //    When present, they alone define the list (display names are ignored).
+  let strong = false;
+  for (const line of lines) {
     const urls = [...line.matchAll(URL_RE)];
     if (urls.length) {
+      strong = true;
       urls.forEach((m) => add(m[1]));
       continue;
     }
     const pic = line.match(PROFILE_PIC_RE);
     if (pic) {
+      strong = true;
       add(pic[1] ?? pic[2]);
-      continue;
     }
+  }
+  if (strong) return out;
+
+  // 2) Plain pasted text. Instagram copies as "username" followed by the
+  //    display name. Detect that paired layout: if most username lines are
+  //    followed by a line that is clearly a display name (spaces/uppercase),
+  //    then the line after each username is a display name and must be
+  //    skipped even when it looks like a lowercase single word ("maria").
+  const isUserLine = (l: string) =>
+    !/\s/.test(l) && (l.startsWith("@") || l === l.toLowerCase()) && normalize(l.replace(/^@/, "")) !== null;
+  let userLines = 0;
+  let pairedHits = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const cur = lines[i]!;
+    if (!isUserLine(cur)) continue;
+    userLines++;
+    const next = lines[i + 1];
+    if (next && !isUserLine(next)) pairedHits++;
+  }
+  const paired = userLines > 0 && pairedHits / userLines >= 0.5;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
     if (/\s/.test(line)) {
-      // Multiple tokens: accept only explicit @mentions.
       for (const m of line.matchAll(/@([a-zA-Z0-9._]{1,30})/g)) add(m[1]);
       continue;
     }
-    if (line.startsWith("@")) add(line.slice(1));
-    else if (line === line.toLowerCase()) add(line);
+    if (!isUserLine(line)) continue;
+    add(line.replace(/^@/, ""));
+    // Skip the display-name line that follows a username in paired layout.
+    if (paired && lines[i + 1] !== undefined && !lines[i + 1]!.startsWith("@")) i++;
   }
   return out;
 }
