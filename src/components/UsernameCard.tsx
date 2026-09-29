@@ -1,4 +1,5 @@
 import { ExternalLink } from "lucide-react";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { cn } from "@/lib/utils";
 
 export interface UsernameCardProps extends React.ComponentProps<"div"> {
@@ -14,7 +15,10 @@ export function UsernameCard({ username, className, ...props }: UsernameCardProp
       )}
       {...props}
     >
-      <span className="truncate text-sm font-medium text-foreground">@{username}</span>
+      <span className="flex min-w-0 items-center gap-2.5">
+        <ProfileAvatar username={username} />
+        <span className="truncate text-sm font-medium text-foreground">@{username}</span>
+      </span>
       <a
         href={`https://www.instagram.com/${encodeURIComponent(username)}/`}
         target="_blank"
