@@ -19,16 +19,23 @@ import { Separator } from "@/components/ui/separator";
 import { StatBadge } from "@/components/StatBadge";
 import { ResultsList } from "@/components/ResultsList";
 import { AnalyzingPanel } from "@/components/AnalyzingPanel";
+import { ZipDropZone } from "@/components/ZipDropZone";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
+  extractUsernamesFromZip,
   findNotFollowingBack,
+  isZipFile,
   parseUsernames,
 } from "@/lib/instagram";
 
 const TITLE = "Analisador de Seguidores do Instagram";
 const DESCRIPTION =
   "Cole suas listas de seguidores e de quem você segue para descobrir, no seu próprio navegador, quem não te segue de volta.";
+
+/** Paths inside the Instagram export ZIP holding each list. */
+const FOLLOWERS_ZIP = /(^|\/)followers_\d+\.(json|html?)$/i;
+const FOLLOWING_ZIP = /(^|\/)following\.(json|html?)$/i;
 
 /** Shortest time the loading animation stays on screen, so it never just flashes. */
 const MIN_ANALYSIS_MS = 2600;
@@ -144,6 +151,20 @@ function Index() {
           </AlertDescription>
         </Alert>
 
+        <ZipDropZone
+          followersPattern={FOLLOWERS_ZIP}
+          followingPattern={FOLLOWING_ZIP}
+          onLoaded={(followers, following) => {
+            setResult(null);
+            if (followers.trim()) setFollowersRaw(followers);
+            if (following.trim()) setFollowingRaw(following);
+          }}
+        />
+
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          …ou, se preferir, envie os arquivos .json separados abaixo:
+        </p>
+
         <section className="mt-4 grid gap-4 md:grid-cols-2">
           <ListInput
             label="Quem te segue (Seguidores)"
@@ -152,6 +173,7 @@ function Index() {
             icon={Users}
             value={followersRaw}
             count={previewFollowers.length}
+            zipPattern={FOLLOWERS_ZIP}
             onChange={setFollowersRaw}
             onExport={() => downloadUsernames(previewFollowers, "seguidores.txt")}
           />
@@ -161,6 +183,7 @@ function Index() {
             icon={UserPlus}
             value={followingRaw}
             count={previewFollowing.length}
+            zipPattern={FOLLOWING_ZIP}
             onChange={setFollowingRaw}
             onExport={() => downloadUsernames(previewFollowing, "seguindo.txt")}
           />
@@ -275,6 +298,7 @@ interface ListInputProps {
   icon: typeof Users;
   value: string;
   count: number;
+  zipPattern: RegExp;
   onChange: (value: string) => void;
   onExport: () => void;
 }
@@ -286,6 +310,7 @@ function ListInput({
   icon: Icon,
   value,
   count,
+  zipPattern,
   onChange,
   onExport,
 }: ListInputProps) {
@@ -301,7 +326,11 @@ function ListInput({
     setLoading(true);
     setError(null);
     try {
-      const parts = await Promise.all(files.map(extractUsernamesFromFile));
+      const parts = await Promise.all(
+        files.map(async (f) =>
+          (await isZipFile(f)) ? extractUsernamesFromZip(f, zipPattern) : extractUsernamesFromFile(f),
+        ),
+      );
       const merged = parts.filter(Boolean).join("\n");
       if (!merged.trim()) {
         setError("Nenhum perfil encontrado no arquivo.");
