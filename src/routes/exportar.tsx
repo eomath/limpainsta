@@ -10,7 +10,9 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
+  Sparkles,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const TITLE = "Como exportar seus seguidores do Instagram";
@@ -31,7 +33,15 @@ export const Route = createFileRoute("/exportar")({
   component: ExportarPage,
 });
 
-const STEPS = [
+type Step = {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  /** Destaque opcional exibido dentro do passo. */
+  tip?: string;
+};
+
+const STEPS: Step[] = [
   {
     icon: Smartphone,
     title: "Abra o Instagram no celular",
@@ -60,7 +70,8 @@ const STEPS = [
   {
     icon: Mail,
     title: "Escolha o período e exporte",
-    text: "De volta à tela anterior, em \"Período\" selecione a data que você quer (recomendado: \"Desde o início\"). Mantenha o formato JSON e toque em \"Iniciar exportação\". O Instagram avisa por e-mail/notificação quando o arquivo estiver pronto (minutos, até 48h). Baixe o .zip.",
+    text: "De volta à tela anterior, em \"Período\" escolha a data desejada. Mantenha o formato JSON e toque em \"Iniciar exportação\". O Instagram avisa por e-mail/notificação quando o arquivo estiver pronto (minutos, até 48h). Baixe o .zip.",
+    tip: 'Recomendável: selecione "Desde o início" no período. Assim você recebe a lista completa, de todas as contas que te seguem e que você segue — escolhendo uma data mais recente, perfis antigos ficam de fora das listas.',
   },
   {
     icon: CheckCircle2,
@@ -108,6 +119,12 @@ function ExportarPage() {
               <div>
                 <h2 className="font-semibold text-foreground">{step.title}</h2>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                {step.tip && (
+                  <p className="mt-3 flex gap-2 rounded-lg border border-primary/30 bg-muted/50 p-3 text-sm leading-relaxed text-foreground">
+                    <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <span>{step.tip}</span>
+                  </p>
+                )}
               </div>
             </li>
           ))}
