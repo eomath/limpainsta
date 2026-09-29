@@ -26,7 +26,7 @@ export interface AnalyzingPanelProps {
 export function AnalyzingPanel({
   followers,
   following,
-  stepMs = 260,
+  stepMs = 600,
 }: AnalyzingPanelProps) {
   const [step, setStep] = useState(0);
 
