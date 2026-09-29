@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ResultsList } from "@/components/ResultsList";
 import { StatBadge } from "@/components/StatBadge";
+import { ZipDropZone } from "@/components/ZipDropZone";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
