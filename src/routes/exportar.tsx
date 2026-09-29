@@ -6,6 +6,9 @@ import {
   Download,
   FileArchive,
   FileJson,
+  FolderDown,
+  FolderOpen,
+  FolderSearch,
   Globe,
   Instagram,
   Mail,
@@ -197,6 +200,19 @@ function ExportarPage() {
         <div className="mt-4">
           <StepList steps={[FINAL_STEP]} label="resultado da exportação" numbered={false} />
         </div>
+
+        <section className="mt-12">
+          <h2 className="text-center text-2xl font-bold tracking-tight text-foreground">
+            Já baixou o .zip? Veja como chegar nos arquivos
+          </h2>
+          <p className="mx-auto mt-2 max-w-xl text-center text-sm text-muted-foreground">
+            O Instagram manda tudo dentro de um arquivo compactado. Siga estes passos para
+            extrair e encontrar os arquivos <code className="rounded bg-muted px-1.5 py-0.5 text-xs">.json</code> das listas.
+          </p>
+          <div className="mt-6">
+            <StepList steps={ZIP_STEPS} label="passos para extrair o arquivo baixado" />
+          </div>
+        </section>
 
         <section className="mt-10 rounded-xl border border-border bg-card p-6 text-center">
           <Instagram className="mx-auto size-8 text-primary" />
