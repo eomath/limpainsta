@@ -78,3 +78,47 @@ export function downloadUsernames(usernames: readonly string[], filename: string
   anchor.remove();
   URL.revokeObjectURL(url);
 }
+
+const PROFILE_URL_RE = /instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]{1,30})/g;
+const RESERVED_PATHS = new Set(["accounts", "explore", "p", "reel", "reels", "stories", "direct"]);
+
+/** Recursively collects usernames from Instagram's "Download your data" JSON. */
+function collectFromJson(node: unknown, out: string[]): void {
+  if (Array.isArray(node)) {
+    node.forEach((n) => collectFromJson(n, out));
+    return;
+  }
+  if (!node || typeof node !== "object") return;
+  const obj = node as Record<string, unknown>;
+  if (typeof obj.href === "string") {
+    for (const m of obj.href.matchAll(PROFILE_URL_RE)) out.push(m[1]);
+  }
+  if (typeof obj.value === "string") out.push(obj.value);
+  if (typeof obj.title === "string" && obj.title) out.push(obj.title);
+  Object.values(obj).forEach((v) => collectFromJson(v, out));
+}
+
+/**
+ * Extracts usernames from an uploaded file (.json / .html from the Instagram
+ * data export, or plain .txt). Returns one username per line.
+ */
+export async function extractUsernamesFromFile(file: File): Promise<string> {
+  const text = await file.text();
+  const found: string[] = [];
+  const trimmed = text.trim();
+
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    try {
+      collectFromJson(JSON.parse(trimmed), found);
+    } catch {
+      // Not valid JSON; fall through to URL / text extraction.
+    }
+  }
+  if (found.length === 0) {
+    for (const m of text.matchAll(PROFILE_URL_RE)) {
+      if (!RESERVED_PATHS.has(m[1].toLowerCase())) found.push(m[1]);
+    }
+  }
+  if (found.length === 0) return text;
+  return parseUsernames(found.join("\n")).join("\n");
+}
