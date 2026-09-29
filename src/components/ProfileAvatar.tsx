@@ -18,7 +18,7 @@ function hueFromUsername(username: string): number {
   for (let i = 0; i < username.length; i++) {
     hash = (hash * 31 + username.charCodeAt(i)) >>> 0;
   }
-  return HUES[hash % HUES.length];
+  return HUES[hash % HUES.length] ?? 340;
 }
 
 export function ProfileAvatar({ username, size = "sm", className, ...props }: ProfileAvatarProps) {
