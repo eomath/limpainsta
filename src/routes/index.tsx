@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Download,
   FileText,
+  Info,
   Instagram,
   Loader2,
   Upload,
