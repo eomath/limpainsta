@@ -86,9 +86,7 @@ export function ZipDropZone(props: ZipDropZoneProps) {
     >
       <FileArchive className="mx-auto size-8 text-primary" aria-hidden />
       <p className="mt-2 text-sm font-medium text-foreground">
-        {isRequestsMode(props)
-          ? "Jeito mais fácil: envie o arquivo .zip do Instagram"
-          : "Jeito mais fácil: envie o arquivo .zip do Instagram"}
+        Jeito mais fácil: envie o arquivo .zip do Instagram (beta)
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
         {isRequestsMode(props)
