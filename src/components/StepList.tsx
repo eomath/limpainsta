@@ -13,9 +13,11 @@ type StepListProps = {
   steps: Step[];
   /** Rótulo para leitores de tela, ex.: "passos no computador". */
   label: string;
+  /** Quando false, o círculo mostra o ícone do passo em vez do número. */
+  numbered?: boolean;
 };
 
-export function StepList({ steps, label }: StepListProps) {
+export function StepList({ steps, label, numbered = true }: StepListProps) {
   return (
     <ol aria-label={label} className="space-y-4">
       {steps.map((step, index) => (
@@ -25,9 +27,13 @@ export function StepList({ steps, label }: StepListProps) {
         >
           <div className="flex flex-col items-center gap-2">
             <span className="bg-gradient-brand flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-primary-foreground">
-              {index + 1}
+              {numbered ? (
+                index + 1
+              ) : (
+                <step.icon className="size-5 text-primary-foreground" />
+              )}
             </span>
-            <step.icon className="size-5 text-primary" />
+            {numbered && <step.icon className="size-5 text-primary" />}
           </div>
           <div>
             <h2 className="font-semibold text-foreground">{step.title}</h2>

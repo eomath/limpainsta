@@ -171,7 +171,7 @@ function ExportarPage() {
         </Tabs>
 
         <div className="mt-4">
-          <StepList steps={[FINAL_STEP]} label="resultado da exportação" />
+          <StepList steps={[FINAL_STEP]} label="resultado da exportação" numbered={false} />
         </div>
 
         <section className="mt-10 rounded-xl border border-border bg-card p-6 text-center">
