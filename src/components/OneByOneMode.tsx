@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 
 export interface OneByOneModeProps {
   usernames: readonly string[];
@@ -54,7 +55,10 @@ export function OneByOneMode({ usernames }: OneByOneModeProps) {
         </div>
       ) : (
         <>
-          <p className="mt-6 text-center text-2xl font-bold text-foreground">@{current}</p>
+          <div className="mt-6 flex justify-center">
+            <ProfileAvatar username={current} size="lg" />
+          </div>
+          <p className="mt-3 text-center text-2xl font-bold text-foreground">@{current}</p>
           <p className="mt-2 text-center text-xs text-muted-foreground">
             Abra o perfil, toque em "Seguindo" → "Deixar de seguir" no Instagram e volte para o próximo.
           </p>
