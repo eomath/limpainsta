@@ -41,9 +41,9 @@ function PedidosPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const usernames = useMemo(() => parseUsernames(raw), [raw]);
 
-  const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
+  const [dragging, setDragging] = useState(false);
+
+  const processFiles = async (files: File[]) => {
     if (files.length === 0) return;
     setLoading(true);
     setError(null);
@@ -66,6 +66,18 @@ function PedidosPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    void processFiles(files);
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    void processFiles(Array.from(event.dataTransfer.files));
   };
 
   return (
@@ -95,7 +107,17 @@ function PedidosPage() {
           </p>
         </header>
 
-        <section className="shadow-card mt-10 rounded-xl border border-border bg-card p-4">
+        <section
+          className={`shadow-card mt-10 rounded-xl border bg-card p-4 transition-colors ${
+            dragging ? "border-primary ring-2 ring-primary/40" : "border-border"
+          }`}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+        >
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="pedidos" className="flex items-center gap-2 text-sm font-medium text-foreground">
               <Send className="size-4 text-primary" /> Pedidos enviados
@@ -109,7 +131,7 @@ function PedidosPage() {
             id="pedidos"
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
-            placeholder="Carregue o arquivo ou cole aqui a lista de pedidos…"
+            placeholder="Arraste o arquivo para cá, carregue ou cole a lista de pedidos…"
             className="mt-3 min-h-40 resize-y font-mono text-xs"
           />
           <div className="mt-3 flex flex-wrap justify-end gap-2">

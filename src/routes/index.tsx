@@ -277,9 +277,9 @@ function ListInput({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = ""; // allow re-selecting the same file
+  const [dragging, setDragging] = useState(false);
+
+  const processFiles = async (files: File[]) => {
     if (files.length === 0) return;
     setLoading(true);
     setError(null);
@@ -298,8 +298,30 @@ function ListInput({
     }
   };
 
+  const handleFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = ""; // allow re-selecting the same file
+    void processFiles(files);
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    void processFiles(Array.from(event.dataTransfer.files));
+  };
+
   return (
-    <div className="shadow-card rounded-xl border border-border bg-card p-4">
+    <div
+      className={`shadow-card rounded-xl border bg-card p-4 transition-colors ${
+        dragging ? "border-primary ring-2 ring-primary/40" : "border-border"
+      }`}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={handleDrop}
+    >
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Icon className="size-4 text-primary" />
@@ -321,6 +343,9 @@ function ListInput({
         placeholder="Cole aqui o texto copiado do Instagram…"
         className="mt-3 min-h-56 resize-y font-mono text-xs"
       />
+      <p className="mt-2 text-xs text-muted-foreground">
+        Dica: você também pode arrastar o arquivo para dentro desta caixa.
+      </p>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <input
           ref={fileRef}
