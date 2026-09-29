@@ -77,6 +77,12 @@ function Index() {
           >
             Não tem as listas? Veja como exportar do Instagram →
           </Link>
+          <Link
+            to="/pedidos"
+            className="mt-2 block text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Ver pedidos para seguir pendentes →
+          </Link>
         </header>
 
         <section className="mt-10 grid gap-4 md:grid-cols-2">
