@@ -148,7 +148,7 @@ function Index() {
           <ListInput
             label="Quem te segue (Seguidores)"
             fileName="followers_1.json, followers_2.json…"
-            hint="Mais de 10 mil seguidores? O Instagram divide em vários arquivos — selecione todos juntos (Ctrl ou Shift + clique). Repetidos são removidos."
+            hint="Mais de 10 mil seguidores? O Instagram divide em vários arquivos — selecione todos juntos (Ctrl ou Shift + clique). Repetidos são removidos. Ou envie manualmente, um arquivo de cada vez — cada novo arquivo é somado ao anterior."
             icon={Users}
             value={followersRaw}
             count={previewFollowers.length}
