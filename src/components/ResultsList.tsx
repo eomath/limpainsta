@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { Search, UserMinus } from "lucide-react";
+import { ListOrdered, Search, UserMinus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { UsernameCard } from "@/components/UsernameCard";
+import { OneByOneMode } from "@/components/OneByOneMode";
 
 export interface ResultsListProps {
   usernames: readonly string[];
@@ -12,10 +13,12 @@ export interface ResultsListProps {
 /**
  * Renders the "not following back" list with search + incremental rendering,
  * so lists with tens of thousands of entries stay responsive.
+ * An optional (off by default) "one by one" mode walks through profiles.
  */
 export function ResultsList({ usernames, pageSize = 200 }: ResultsListProps) {
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(pageSize);
+  const [oneByOne, setOneByOne] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -39,6 +42,21 @@ export function ResultsList({ usernames, pageSize = 200 }: ResultsListProps) {
 
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button
+          variant={oneByOne ? "default" : "outline"}
+          size="sm"
+          aria-pressed={oneByOne}
+          onClick={() => setOneByOne((v) => !v)}
+        >
+          <ListOrdered className="size-4" />
+          {oneByOne ? "Voltar para a lista" : "Modo um por vez"}
+        </Button>
+      </div>
+      {oneByOne ? (
+        <OneByOneMode usernames={filtered} />
+      ) : (
+      <>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -71,6 +89,8 @@ export function ResultsList({ usernames, pageSize = 200 }: ResultsListProps) {
             Mostrar mais ({filtered.length - visible} restantes)
           </Button>
         </div>
+      )}
+      </>
       )}
     </div>
   );
