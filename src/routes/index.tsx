@@ -244,6 +244,17 @@ function Index() {
             <div className="mt-5">
               <ResultsList usernames={result.notBack} />
             </div>
+
+            <Alert className="mt-6 border-primary/30 bg-card">
+              <Info className="size-4 text-primary" />
+              <AlertTitle className="text-foreground">Perfil desativado?</AlertTitle>
+              <AlertDescription className="text-muted-foreground">
+                Ao abrir um perfil, se o Instagram mostrar{" "}
+                <strong className="text-foreground">"Esta página não está disponível"</strong>, esse
+                perfil pode estar desativado ou ter sido excluído — nesse caso ele não é alguém que
+                deixou de te seguir.
+              </AlertDescription>
+            </Alert>
           </section>
         )}
       </div>
