@@ -1,12 +1,17 @@
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, Instagram, Loader2, UserMinus, UserPlus, Users } from "lucide-react";
+import { Download, Instagram, Loader2, Upload, UserMinus, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { StatBadge } from "@/components/StatBadge";
 import { ResultsList } from "@/components/ResultsList";
-import { downloadUsernames, findNotFollowingBack, parseUsernames } from "@/lib/instagram";
+import {
+  downloadUsernames,
+  extractUsernamesFromFile,
+  findNotFollowingBack,
+  parseUsernames,
+} from "@/lib/instagram";
 
 const TITLE = "Analisador de Seguidores do Instagram";
 const DESCRIPTION =
@@ -175,6 +180,30 @@ interface ListInputProps {
 
 function ListInput({ label, icon: Icon, value, count, onChange, onExport }: ListInputProps) {
   const id = `list-${label.replace(/\s+/g, "-").toLowerCase()}`;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = ""; // allow re-selecting the same file
+    if (files.length === 0) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const parts = await Promise.all(files.map(extractUsernamesFromFile));
+      const merged = parts.filter(Boolean).join("\n");
+      if (!merged.trim()) {
+        setError("Nenhum perfil encontrado no arquivo.");
+        return;
+      }
+      onChange(value.trim() ? `${value}\n${merged}` : merged);
+    } catch {
+      setError("Não foi possível ler o arquivo.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="shadow-card rounded-xl border border-border bg-card p-4">
@@ -194,11 +223,30 @@ function ListInput({ label, icon: Icon, value, count, onChange, onExport }: List
         placeholder="Cole aqui o texto copiado do Instagram…"
         className="mt-3 min-h-56 resize-y font-mono text-xs"
       />
-      <div className="mt-3 flex justify-end">
+      <div className="mt-3 flex flex-wrap justify-end gap-2">
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,.html,.htm,.txt,application/json,text/html,text/plain"
+          multiple
+          className="hidden"
+          onChange={handleFiles}
+          aria-label={`Carregar arquivo: ${label}`}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => fileRef.current?.click()}
+          disabled={loading}
+        >
+          {loading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
+          Carregar arquivo
+        </Button>
         <Button variant="outline" size="sm" onClick={onExport} disabled={count === 0}>
           <Download className="size-4" /> Exportar lista
         </Button>
       </div>
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
     </div>
   );
 }
