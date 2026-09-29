@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Download, Instagram, Loader2, Upload, UserMinus, UserPlus, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  Download,
+  FileText,
+  Instagram,
+  Loader2,
+  Upload,
+  UserMinus,
+  UserPlus,
+  Users,
+} from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -115,9 +126,24 @@ function Index() {
           </Link>
         </header>
 
-        <section className="mt-10 grid gap-4 md:grid-cols-2">
+        <Alert className="border-primary/30 bg-card">
+          <AlertTriangle className="size-4 text-primary" />
+          <AlertTitle className="text-foreground">Verifique o nome dos arquivos</AlertTitle>
+          <AlertDescription className="text-muted-foreground">
+            Confira se o arquivo carregado é o certo:{" "}
+            <strong className="font-medium text-foreground">followers_1.json</strong> para "Quem te
+            segue" e <strong className="font-medium text-foreground">following.json</strong> para
+            "Quem você segue". Se trocar de mão, as contagens saem erradas. Não tem os arquivos?{" "}
+            <Link to="/exportar" className="font-medium text-primary underline-offset-4 hover:underline">
+              Veja como exportar do Instagram →
+            </Link>
+          </AlertDescription>
+        </Alert>
+
+        <section className="mt-4 grid gap-4 md:grid-cols-2">
           <ListInput
             label="Quem te segue (Seguidores)"
+            fileName="followers_1.json"
             icon={Users}
             value={followersRaw}
             count={previewFollowers.length}
@@ -126,6 +152,7 @@ function Index() {
           />
           <ListInput
             label="Quem você segue (Seguindo)"
+            fileName="following.json"
             icon={UserPlus}
             value={followingRaw}
             count={previewFollowing.length}
