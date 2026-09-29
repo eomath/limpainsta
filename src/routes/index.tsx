@@ -277,9 +277,9 @@ function ListInput({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = ""; // allow re-selecting the same file
+  const [dragging, setDragging] = useState(false);
+
+  const processFiles = async (files: File[]) => {
     if (files.length === 0) return;
     setLoading(true);
     setError(null);
