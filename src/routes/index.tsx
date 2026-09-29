@@ -303,8 +303,12 @@ function ListInput({
           {count.toLocaleString("pt-BR")} @
         </span>
       </div>
-      <Textarea
-        id={id}
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <FileText className="size-3.5 text-primary" />
+          Arquivo do Instagram: <code className="font-mono text-foreground">{fileName}</code>
+        </p>
+        <Textarea
+          id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Cole aqui o texto copiado do Instagram…"
