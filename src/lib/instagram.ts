@@ -209,7 +209,7 @@ export async function extractUsernamesFromFile(file: File): Promise<string> {
   if (found.length === 0) {
     // HTML export: only read link targets, not page chrome/footer text.
     const hrefs = [...text.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1] ?? "");
-    const sources = hrefs.length ? hrefs : [text];
+    const sources = hrefs.length ? hrefs : text.split(/\s+/);
     for (const src of sources) {
       const name = usernameFromHref(src);
       if (name) found.push(name);
