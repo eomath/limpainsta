@@ -33,12 +33,16 @@ const VALID_USERNAME = /^[a-z0-9._]{1,30}$/;
 const PROFILE_PIC_RE = /(?:foto do perfil de|profile picture of)\s+@?([a-zA-Z0-9._]{1,30})|@?([a-zA-Z0-9._]{1,30})'s profile picture/i;
 const URL_RE = /instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]{1,30})/gi;
 
-/** Normalizes a candidate and returns it if it is a plausible username. */
-function normalize(raw: string | undefined): string | null {
+/**
+ * Normalizes a candidate and returns it if it is a plausible username.
+ * `trusted` candidates (explicit @, URLs, export files) skip the noise-word
+ * filter, since real accounts can be named "para", "you", etc.
+ */
+function normalize(raw: string | undefined, trusted = false): string | null {
   if (!raw) return null;
   const c = raw.toLowerCase().replace(/^\.+|\.+$/g, "");
-  if (c.length < 2 || !VALID_USERNAME.test(c)) return null;
-  if (/^\d+$/.test(c) || NOISE.has(c)) return null;
+  if (c.length < 1 || !VALID_USERNAME.test(c)) return null;
+  if (!trusted && (c.length < 2 || /^\d+$/.test(c) || NOISE.has(c))) return null;
   return c;
 }
 
@@ -54,8 +58,8 @@ export function parseUsernames(raw: string): string[] {
   if (!raw) return [];
   const seen = new Set<string>();
   const out: string[] = [];
-  const add = (v: string | undefined) => {
-    const n = normalize(v);
+  const add = (v: string | undefined, trusted = false) => {
+    const n = normalize(v, trusted);
     if (n && !seen.has(n)) {
       seen.add(n);
       out.push(n);
@@ -65,22 +69,28 @@ export function parseUsernames(raw: string): string[] {
   const lines = raw
     .split(/\r?\n|,|;|\t/)
     .map((l) => l.trim().replace(/\s*[·•]\s*(seguir|follow|verificado|verified).*$/i, ""))
-    .filter((l) => l && !/^[·•]$/.test(l) && !NOISE.has(l.toLowerCase()));
+    .filter((l) => l && !/^[·•]$/.test(l) && (l.startsWith("@") || !NOISE.has(l.toLowerCase())));
 
-  // 1) Most reliable signals: profile URLs and "Foto do perfil de X".
-  //    When present, they alone define the list (display names are ignored).
+  // 1) Most reliable signals: profile URLs, "Foto do perfil de X" and
+  //    explicit "@user" lines (also produced when loading export files).
+  //    When present, display-name lines are ignored.
   let strong = false;
   for (const line of lines) {
     const urls = [...line.matchAll(URL_RE)];
     if (urls.length) {
       strong = true;
-      urls.forEach((m) => add(m[1]));
+      urls.forEach((m) => add(m[1], true));
       continue;
     }
     const pic = line.match(PROFILE_PIC_RE);
     if (pic) {
       strong = true;
-      add(pic[1] ?? pic[2]);
+      add(pic[1] ?? pic[2], true);
+      continue;
+    }
+    if (/^@[a-zA-Z0-9._]{1,30}$/.test(line)) {
+      strong = true;
+      add(line.slice(1), true);
     }
   }
   if (strong) return out;
@@ -185,5 +195,8 @@ export async function extractUsernamesFromFile(file: File): Promise<string> {
     }
   }
   if (found.length === 0) return text;
-  return parseUsernames(found.join("\n")).join("\n");
+  // Prefix with "@" so values from the official export are trusted as-is.
+  return parseUsernames(found.map((u) => `@${u.replace(/^@/, "")}`).join("\n"))
+    .map((u) => `@${u}`)
+    .join("\n");
 }
