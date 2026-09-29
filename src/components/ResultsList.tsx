@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ListOrdered, Search, UserMinus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { OneByOneMode } from "@/components/OneByOneMode";
 export interface ResultsListProps {
   usernames: readonly string[];
   pageSize?: number;
+  /** Optional callout shown inside the list area, above the search bar. */
+  notice?: ReactNode;
 }
 
 /**
@@ -15,7 +17,7 @@ export interface ResultsListProps {
  * so lists with tens of thousands of entries stay responsive.
  * An optional (off by default) "one by one" mode walks through profiles.
  */
-export function ResultsList({ usernames, pageSize = 200 }: ResultsListProps) {
+export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListProps) {
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(pageSize);
   const [oneByOne, setOneByOne] = useState(false);
@@ -53,6 +55,7 @@ export function ResultsList({ usernames, pageSize = 200 }: ResultsListProps) {
           {oneByOne ? "Voltar para a lista" : "Modo um por vez"}
         </Button>
       </div>
+      {notice && <div>{notice}</div>}
       {oneByOne ? (
         <OneByOneMode usernames={filtered} />
       ) : (
