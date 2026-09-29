@@ -195,5 +195,8 @@ export async function extractUsernamesFromFile(file: File): Promise<string> {
     }
   }
   if (found.length === 0) return text;
-  return parseUsernames(found.join("\n")).join("\n");
+  // Prefix with "@" so values from the official export are trusted as-is.
+  return parseUsernames(found.map((u) => `@${u.replace(/^@/, "")}`).join("\n"))
+    .map((u) => `@${u}`)
+    .join("\n");
 }
