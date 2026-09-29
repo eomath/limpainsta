@@ -3,21 +3,26 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Download,
   FileArchive,
   FileJson,
+  Globe,
   Instagram,
   Mail,
+  MonitorSmartphone,
   Settings,
   ShieldCheck,
   Smartphone,
   Sparkles,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StepList } from "@/components/StepList";
+import type { Step } from "@/components/StepList";
 
 const TITLE = "Como exportar seus seguidores do Instagram";
 const DESCRIPTION =
-  "Passo a passo para baixar o arquivo oficial do Instagram com a lista completa de quem te segue e de quem você segue — sem limite e sem risco.";
+  "Passo a passo para baixar o arquivo oficial do Instagram com a lista completa de quem te segue e de quem você segue — no computador ou no celular, sem limite e sem risco.";
 
 export const Route = createFileRoute("/exportar")({
   head: () => ({
@@ -33,15 +38,46 @@ export const Route = createFileRoute("/exportar")({
   component: ExportarPage,
 });
 
-type Step = {
-  icon: LucideIcon;
-  title: string;
-  text: string;
-  /** Destaque opcional exibido dentro do passo. */
-  tip?: string;
-};
+const DESKTOP_STEPS: Step[] = [
+  {
+    icon: Globe,
+    title: "Abra instagram.com no navegador",
+    text: "Entre em instagram.com e faça login na sua conta. No computador o caminho é o mesmo do celular, só que dá pra ver e clicar em tudo com calma.",
+  },
+  {
+    icon: Settings,
+    title: "Vá em Configurações",
+    text: "Clique em \"Mais\" (☰) no canto inferior esquerdo e depois em \"Configurações\". Em seguida clique em \"Central de Contas\" (Meta).",
+  },
+  {
+    icon: FileArchive,
+    title: "Abra \"Baixar suas informações\"",
+    text: "Na Central de Contas, clique em \"Suas informações e permissões\" → \"Baixar suas informações\" → \"Criar exportação\".",
+  },
+  {
+    icon: Instagram,
+    title: "Selecione o perfil e o destino",
+    text: "Escolha o seu perfil do Instagram e marque \"Baixar no dispositivo\" — assim o arquivo fica disponível para download no mesmo navegador.",
+  },
+  {
+    icon: FileJson,
+    title: "Deixe marcado apenas \"Seguidores e seguindo\"",
+    text: "Clique em \"Personalizar informações\", desmarque todas as opções que vierem marcadas e deixe somente \"Seguidores e seguindo\". Depois salve e volte.",
+  },
+  {
+    icon: Mail,
+    title: "Escolha o período e comece a exportação",
+    text: "De volta à tela anterior, em \"Período\" escolha a data desejada. Mantenha o formato JSON e clique em \"Iniciar exportação\".",
+    tip: 'Recomendável: selecione "Desde o início" no período. Assim você recebe a lista completa, de todas as contas que te seguem e que você segue — escolhendo uma data mais recente, perfis antigos ficam de fora das listas.',
+  },
+  {
+    icon: Download,
+    title: "Baixe o .zip quando estiver pronto",
+    text: "O Instagram avisa por e-mail/notificação (em minutos, até 48h). No computador o download aparece na própria tela de exportação — é só clicar e já dá pra arrastar os arquivos para o analisador.",
+  },
+];
 
-const STEPS: Step[] = [
+const MOBILE_STEPS: Step[] = [
   {
     icon: Smartphone,
     title: "Abra o Instagram no celular",
@@ -73,12 +109,13 @@ const STEPS: Step[] = [
     text: "De volta à tela anterior, em \"Período\" escolha a data desejada. Mantenha o formato JSON e toque em \"Iniciar exportação\". O Instagram avisa por e-mail/notificação quando o arquivo estiver pronto (minutos, até 48h). Baixe o .zip.",
     tip: 'Recomendável: selecione "Desde o início" no período. Assim você recebe a lista completa, de todas as contas que te seguem e que você segue — escolhendo uma data mais recente, perfis antigos ficam de fora das listas.',
   },
-  {
-    icon: CheckCircle2,
-    title: "Pronto! Você tem as duas listas completas",
-    text: "Dentro da pasta \"followers_and_following\" estão os arquivos followers_1.json (quem te segue) e following.json (quem você segue) — completos, sem limite de quantidade.",
-  },
 ];
+
+const FINAL_STEP: Step = {
+  icon: CheckCircle2,
+  title: "Pronto! Você tem as duas listas completas",
+  text: "Dentro da pasta \"followers_and_following\" estão os arquivos followers_1.json (quem te segue) e following.json (quem você segue) — completos, sem limite de quantidade.",
+};
 
 function ExportarPage() {
   return (
@@ -104,31 +141,38 @@ function ExportarPage() {
           </p>
         </header>
 
-        <ol className="mt-12 space-y-4">
-          {STEPS.map((step, index) => (
-            <li
-              key={step.title}
-              className="flex gap-4 rounded-xl border border-border bg-card p-5 shadow-sm"
-            >
-              <div className="flex flex-col items-center gap-2">
-                <span className="bg-gradient-brand flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-primary-foreground">
-                  {index + 1}
-                </span>
-                <step.icon className="size-5 text-primary" />
-              </div>
-              <div>
-                <h2 className="font-semibold text-foreground">{step.title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-                {step.tip && (
-                  <p className="mt-3 flex gap-2 rounded-lg border border-primary/30 bg-muted/50 p-3 text-sm leading-relaxed text-foreground">
-                    <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span>{step.tip}</span>
-                  </p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Tabs defaultValue="computador" className="mt-12">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="computador" className="gap-2">
+              <MonitorSmartphone className="size-4" />
+              No computador
+            </TabsTrigger>
+            <TabsTrigger value="celular" className="gap-2">
+              <Smartphone className="size-4" />
+              No celular
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="computador" className="mt-6 space-y-4">
+            <p className="flex gap-2 rounded-xl border border-primary/30 bg-card p-4 text-sm leading-relaxed text-foreground">
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>
+                <strong className="font-semibold">Recomendado:</strong> fazer pelo computador é
+                até melhor — a tela é maior, você confere cada opção com calma e o arquivo já cai
+                direto no seu PC, pronto para ser enviado aqui.
+              </span>
+            </p>
+            <StepList steps={DESKTOP_STEPS} label="passos para exportar no computador" />
+          </TabsContent>
+
+          <TabsContent value="celular" className="mt-6">
+            <StepList steps={MOBILE_STEPS} label="passos para exportar no celular" />
+          </TabsContent>
+        </Tabs>
+
+        <div className="mt-4">
+          <StepList steps={[FINAL_STEP]} label="resultado da exportação" />
+        </div>
 
         <section className="mt-10 rounded-xl border border-border bg-card p-6 text-center">
           <Instagram className="mx-auto size-8 text-primary" />
