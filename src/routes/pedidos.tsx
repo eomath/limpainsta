@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Download, Loader2, Send, Upload } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Send, Upload, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ResultsList } from "@/components/ResultsList";
+import { StatBadge } from "@/components/StatBadge";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
@@ -100,7 +101,8 @@ function PedidosPage() {
               <Send className="size-4 text-primary" /> Pedidos enviados
             </label>
             <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground tabular-nums">
-              {usernames.length.toLocaleString("pt-BR")} @
+              {usernames.length.toLocaleString("pt-BR")}{" "}
+              {usernames.length === 1 ? "pedido" : "pedidos"}
             </span>
           </div>
           <Textarea
@@ -140,8 +142,25 @@ function PedidosPage() {
 
         {usernames.length > 0 && (
           <section className="mt-10" aria-live="polite">
+            <div className="mb-6 grid gap-3 sm:grid-cols-2">
+              <StatBadge
+                label="Pedidos para seguir pendentes"
+                value={usernames.length}
+                icon={Send}
+                tone="primary"
+              />
+              <StatBadge
+                label="Perfis únicos na lista"
+                value={new Set(usernames).size}
+                icon={Users}
+                tone="accent"
+              />
+            </div>
             <h2 className="mb-4 text-lg font-semibold text-foreground">
               Perfis com pedido pendente
+              <span className="ml-2 rounded-full bg-secondary px-2.5 py-1 align-middle text-xs font-normal text-muted-foreground tabular-nums">
+                {usernames.length.toLocaleString("pt-BR")}
+              </span>
             </h2>
             <ResultsList usernames={usernames} />
           </section>
