@@ -1,0 +1,77 @@
+import { useMemo, useState } from "react";
+import { Search, UserMinus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { UsernameCard } from "@/components/UsernameCard";
+
+export interface ResultsListProps {
+  usernames: readonly string[];
+  pageSize?: number;
+}
+
+/**
+ * Renders the "not following back" list with search + incremental rendering,
+ * so lists with tens of thousands of entries stay responsive.
+ */
+export function ResultsList({ usernames, pageSize = 200 }: ResultsListProps) {
+  const [query, setQuery] = useState("");
+  const [visible, setVisible] = useState(pageSize);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return usernames;
+    return usernames.filter((u) => u.includes(q));
+  }, [usernames, query]);
+
+  const shown = filtered.slice(0, visible);
+
+  if (usernames.length === 0) {
+    return (
+      <div className="rounded-xl border border-border bg-card p-10 text-center">
+        <UserMinus className="mx-auto size-8 text-muted-foreground" />
+        <p className="mt-3 text-sm font-medium text-foreground">
+          Todos que você segue também te seguem de volta
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">Nada a fazer por aqui.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setVisible(pageSize);
+          }}
+          placeholder="Buscar um @ na lista"
+          aria-label="Buscar um perfil nos resultados"
+          className="pl-9"
+        />
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((username) => (
+          <UsernameCard key={username} username={username} />
+        ))}
+      </div>
+
+      {shown.length === 0 && (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          Nenhum perfil encontrado para “{query}”.
+        </p>
+      )}
+
+      {visible < filtered.length && (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setVisible((v) => v + pageSize)}>
+            Mostrar mais ({filtered.length - visible} restantes)
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
