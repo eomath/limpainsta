@@ -107,7 +107,7 @@ function Index() {
             <Instagram className="size-3.5 text-primary" />
             100% no seu navegador — nada é enviado para servidores
           </span>
-          <h1 className="text-gradient-brand mt-5 text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="text-gradient-brand mt-5 pb-1 text-4xl leading-[1.15] font-bold tracking-tight sm:text-5xl">
             Quem não te segue de volta?
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground sm:text-base">
