@@ -15,7 +15,7 @@ import {
 } from "@/lib/instagram";
 
 /** Files inside the Instagram export that hold sent follow requests. */
-const REQUESTS_FILE_RE = /(pending_follow_requests|recent_follow_requests|follow_requests_sent)/i;
+const REQUESTS_FILE_RE = /(^|\/)pending_follow_requests(_\d+)?\.(json|html?)$/i;
 
 const TITLE = "Pedidos para seguir pendentes no Instagram";
 const DESCRIPTION =
