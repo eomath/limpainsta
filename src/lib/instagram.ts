@@ -150,10 +150,26 @@ export function downloadUsernames(usernames: readonly string[], filename: string
   URL.revokeObjectURL(url);
 }
 
-const PROFILE_URL_RE = /instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]{1,30})/g;
-const RESERVED_PATHS = new Set(["accounts", "explore", "p", "reel", "reels", "stories", "direct"]);
+const PROFILE_URL_RE = /instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]{1,30})(?=[/?#"'\s<]|$)/g;
+const RESERVED_PATHS = new Set([
+  "accounts", "explore", "p", "reel", "reels", "stories", "direct", "about",
+  "legal", "developer", "help", "privacy", "terms", "web", "static", "tv", "_u",
+  "challenge", "emails", "session", "download", "your_activity", "ar", "api",
+]);
 
-/** Recursively collects usernames from Instagram's "Download your data" JSON. */
+function usernameFromHref(href: string): string | null {
+  for (const m of href.matchAll(PROFILE_URL_RE)) {
+    const name = m[1];
+    if (name && !RESERVED_PATHS.has(name.toLowerCase())) return name;
+  }
+  return null;
+}
+
+/**
+ * Collects usernames from Instagram's "Download your data" JSON.
+ * Only real relationship entries (objects with `string_list_data`) are read,
+ * so section titles, timestamps and other metadata never become profiles.
+ */
 function collectFromJson(node: unknown, out: string[]): void {
   if (Array.isArray(node)) {
     node.forEach((n) => collectFromJson(n, out));
@@ -161,14 +177,16 @@ function collectFromJson(node: unknown, out: string[]): void {
   }
   if (!node || typeof node !== "object") return;
   const obj = node as Record<string, unknown>;
-  const href = obj["href"];
-  const value = obj["value"];
-  const title = obj["title"];
-  if (typeof href === "string") {
-    for (const m of href.matchAll(PROFILE_URL_RE)) if (m[1]) out.push(m[1]);
+  const list = obj["string_list_data"];
+  if (Array.isArray(list)) {
+    const first = list[0] as Record<string, unknown> | undefined;
+    const title = typeof obj["title"] === "string" ? (obj["title"] as string).trim() : "";
+    const value = typeof first?.["value"] === "string" ? (first["value"] as string).trim() : "";
+    const href = typeof first?.["href"] === "string" ? usernameFromHref(first["href"] as string) : null;
+    const name = value || title || href;
+    if (name && VALID_USERNAME.test(name.toLowerCase().replace(/^@/, ""))) out.push(name);
+    return;
   }
-  if (typeof value === "string") out.push(value);
-  if (typeof title === "string" && title) out.push(title);
   Object.values(obj).forEach((v) => collectFromJson(v, out));
 }
 
@@ -189,9 +207,12 @@ export async function extractUsernamesFromFile(file: File): Promise<string> {
     }
   }
   if (found.length === 0) {
-    for (const m of text.matchAll(PROFILE_URL_RE)) {
-      const name = m[1];
-      if (name && !RESERVED_PATHS.has(name.toLowerCase())) found.push(name);
+    // HTML export: only read link targets, not page chrome/footer text.
+    const hrefs = [...text.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1] ?? "");
+    const sources = hrefs.length ? hrefs : [text];
+    for (const src of sources) {
+      const name = usernameFromHref(src);
+      if (name) found.push(name);
     }
   }
   if (found.length === 0) return text;
