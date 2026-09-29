@@ -44,18 +44,23 @@ const STEPS = [
   },
   {
     icon: FileArchive,
-    title: "Peça o download das suas informações",
-    text: "Toque em \"Suas informações e permissões\" → \"Baixar suas informações\" → \"Baixar ou transferir informações\". Escolha a sua conta e selecione \"Algumas das suas informações\".",
+    title: "Abra \"Exportar suas informações\"",
+    text: "Na Central de Contas, toque em \"Suas informações e permissões\" → \"Exportar suas informações\" → \"Criar exportação\".",
+  },
+  {
+    icon: Instagram,
+    title: "Selecione o perfil e o destino",
+    text: "Escolha o seu perfil do Instagram e depois toque em \"Exportar para o dispositivo\".",
   },
   {
     icon: FileJson,
-    title: "Marque apenas \"Seguidores e seguindo\"",
-    text: "Na lista de categorias, marque somente \"Seguidores e seguindo\". Escolha o formato JSON (ou HTML) e o período \"Todo o período\". Confirme o pedido.",
+    title: "Deixe marcado apenas \"Seguidores e seguindo\"",
+    text: "Toque em \"Personalizar informações\", desmarque todas as opções que vierem marcadas e deixe somente \"Seguidores e seguindo\". Depois toque em salvar/voltar.",
   },
   {
     icon: Mail,
-    title: "Aguarde o e-mail do Instagram",
-    text: "O Instagram prepara o arquivo e envia um link para o seu e-mail, geralmente em alguns minutos (pode levar até 48h). Baixe o arquivo .zip e extraia no computador.",
+    title: "Escolha o período e exporte",
+    text: "De volta à tela anterior, em \"Período\" selecione a data que você quer (recomendado: \"Desde o início\"). Mantenha o formato JSON e toque em \"Iniciar exportação\". O Instagram avisa por e-mail/notificação quando o arquivo estiver pronto (minutos, até 48h). Baixe o .zip.",
   },
   {
     icon: CheckCircle2,
