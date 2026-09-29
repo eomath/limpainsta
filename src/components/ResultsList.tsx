@@ -55,6 +55,7 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
           {oneByOne ? "Voltar para a lista" : "Modo um por vez"}
         </Button>
       </div>
+      {notice && <div>{notice}</div>}
       {oneByOne ? (
         <OneByOneMode usernames={filtered} />
       ) : (
