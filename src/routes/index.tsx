@@ -249,6 +249,7 @@ function Index() {
 
 interface ListInputProps {
   label: string;
+  fileName: string;
   icon: typeof Users;
   value: string;
   count: number;
@@ -256,7 +257,15 @@ interface ListInputProps {
   onExport: () => void;
 }
 
-function ListInput({ label, icon: Icon, value, count, onChange, onExport }: ListInputProps) {
+function ListInput({
+  label,
+  fileName,
+  icon: Icon,
+  value,
+  count,
+  onChange,
+  onExport,
+}: ListInputProps) {
   const id = `list-${label.replace(/\s+/g, "-").toLowerCase()}`;
   const fileRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
