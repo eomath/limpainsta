@@ -13,6 +13,7 @@ import {
   Instagram,
   Mail,
   MonitorSmartphone,
+  Play,
   Settings,
   ShieldCheck,
   Smartphone,
@@ -26,6 +27,9 @@ import type { Step } from "@/components/StepList";
 const TITLE = "Como exportar seus seguidores do Instagram";
 const DESCRIPTION =
   "Passo a passo para baixar o arquivo oficial do Instagram com a lista completa de quem te segue e de quem você segue — no computador ou no celular, sem limite e sem risco.";
+
+/** Tutorial em vídeo (YouTube) mostrando o passo a passo no computador. */
+const VIDEO_URL = "https://youtu.be/_lpim9MIhik?si=J7Tmn5u23YhSBOUB";
 
 export const Route = createFileRoute("/exportar")({
   head: () => ({
@@ -181,6 +185,27 @@ function ExportarPage() {
           </TabsList>
 
           <TabsContent value="computador" className="mt-6 space-y-4">
+            <div className="rounded-xl border border-primary/40 bg-card p-5 text-center sm:p-6">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Prefere ver antes de fazer? Gravei um tutorial completo mostrando cada tela no
+                computador, do início ao arquivo baixado.
+              </p>
+              <Button
+                asChild
+                size="lg"
+                className="bg-gradient-brand shadow-elegant mt-4 px-7 text-base font-semibold text-primary-foreground"
+              >
+                <a
+                  href={VIDEO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer external"
+                  aria-label="Assistir ao tutorial em vídeo no YouTube (abre em nova aba)"
+                >
+                  <Play className="size-4" />
+                  Assistir ao tutorial no YouTube
+                </a>
+              </Button>
+            </div>
             <p className="flex gap-2 rounded-xl border border-primary/30 bg-card p-4 text-sm leading-relaxed text-foreground">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
               <span>
