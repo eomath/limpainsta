@@ -13,6 +13,7 @@ import {
   Instagram,
   Mail,
   MonitorSmartphone,
+  Play,
   Settings,
   ShieldCheck,
   Smartphone,
