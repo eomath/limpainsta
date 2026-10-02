@@ -28,6 +28,9 @@ const TITLE = "Como exportar seus seguidores do Instagram";
 const DESCRIPTION =
   "Passo a passo para baixar o arquivo oficial do Instagram com a lista completa de quem te segue e de quem você segue — no computador ou no celular, sem limite e sem risco.";
 
+/** Tutorial em vídeo (YouTube) mostrando o passo a passo no computador. */
+const VIDEO_URL = "https://youtu.be/_lpim9MIhik?si=J7Tmn5u23YhSBOUB";
+
 export const Route = createFileRoute("/exportar")({
   head: () => ({
     meta: [
