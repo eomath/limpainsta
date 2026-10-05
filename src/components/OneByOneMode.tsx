@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, ExternalLink, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { useLanguage } from "@/lib/i18n";
 
 export interface OneByOneModeProps {
   usernames: readonly string[];
@@ -13,6 +14,7 @@ export interface OneByOneModeProps {
  * Nothing is automated on Instagram's side.
  */
 export function OneByOneMode({ usernames }: OneByOneModeProps) {
+  const { t, locale } = useLanguage();
   const [index, setIndex] = useState(0);
   const total = usernames.length;
   const done = index >= total;
@@ -31,9 +33,9 @@ export function OneByOneMode({ usernames }: OneByOneModeProps) {
   return (
     <div className="shadow-card rounded-xl border border-primary/30 bg-card p-5">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Modo um por vez</span>
+        <span>{t("onebyone.title")}</span>
         <span className="tabular-nums">
-          {Math.min(index, total).toLocaleString("pt-BR")} de {total.toLocaleString("pt-BR")}
+          {Math.min(index, total).toLocaleString(locale)} {t("onebyone.of")} {total.toLocaleString(locale)}
         </span>
       </div>
       <div
@@ -48,9 +50,9 @@ export function OneByOneMode({ usernames }: OneByOneModeProps) {
 
       {done ? (
         <div className="mt-6 text-center">
-          <p className="text-base font-semibold text-foreground">Você passou por todos os perfis!</p>
+          <p className="text-base font-semibold text-foreground">{t("onebyone.done")}</p>
           <Button variant="outline" size="sm" className="mt-4" onClick={() => setIndex(0)}>
-            <RotateCcw className="size-4" /> Recomeçar
+            <RotateCcw className="size-4" /> {t("onebyone.restart")}
           </Button>
         </div>
       ) : (
@@ -60,17 +62,17 @@ export function OneByOneMode({ usernames }: OneByOneModeProps) {
           </div>
           <p className="mt-3 text-center text-2xl font-bold text-foreground">@{current}</p>
           <p className="mt-2 text-center text-xs text-muted-foreground">
-            Abra o perfil, toque em "Seguindo" → "Deixar de seguir" no Instagram e volte para o próximo.
+            {t("onebyone.instructions")}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
-              <ArrowLeft className="size-4" /> Anterior
+              <ArrowLeft className="size-4" /> {t("onebyone.previous")}
             </Button>
             <Button size="sm" onClick={openCurrent} className="bg-gradient-brand text-primary-foreground">
-              <ExternalLink className="size-4" /> Abrir perfil
+              <ExternalLink className="size-4" /> {t("onebyone.open")}
             </Button>
             <Button variant="outline" size="sm" onClick={() => setIndex((i) => i + 1)}>
-              Próximo <ArrowRight className="size-4" />
+              {t("onebyone.next")} <ArrowRight className="size-4" />
             </Button>
           </div>
         </>
