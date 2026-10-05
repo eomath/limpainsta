@@ -23,17 +23,18 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-function readInitialLanguage(): Language {
-  if (typeof window === "undefined") return "pt";
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "pt";
-  } catch {
-    return "pt";
-  }
-}
-
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Language>(readInitialLanguage);
+  // Always start in pt so SSR and the first client render match (no
+  // hydration mismatch); the saved preference is applied right after mount.
+  const [lang, setLangState] = useState<Language>("pt");
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(STORAGE_KEY) === "en") setLangState("en");
+    } catch {
+      // Storage unavailable — keep the default.
+    }
+  }, []);
 
   const setLang = useCallback((next: Language) => {
     setLangState(next);
