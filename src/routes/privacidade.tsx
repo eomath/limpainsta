@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages";
 
 const TITLE = "Política de Privacidade — Quem não te segue de volta?";
 const DESCRIPTION =
@@ -29,7 +31,18 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+const SECTIONS: { title: MessageKey; paragraphs: MessageKey[] }[] = [
+  { title: "privacy.s1.title", paragraphs: ["privacy.s1.p1", "privacy.s1.p2"] },
+  { title: "privacy.s2.title", paragraphs: ["privacy.s2.p1"] },
+  { title: "privacy.s3.title", paragraphs: ["privacy.s3.p1"] },
+  { title: "privacy.s4.title", paragraphs: ["privacy.s4.p1"] },
+  { title: "privacy.s5.title", paragraphs: ["privacy.s5.p1"] },
+  { title: "privacy.s6.title", paragraphs: ["privacy.s6.p1"] },
+  { title: "privacy.s7.title", paragraphs: ["privacy.s7.p1"] },
+];
+
 function PrivacidadePage() {
+  const { t } = useLanguage();
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
@@ -37,87 +50,34 @@ function PrivacidadePage() {
           to="/"
           className="text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
-          ← Voltar para o analisador
+          {t("privacy.back")}
         </Link>
         <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
           <ShieldCheck className="size-3.5 text-primary" />
-          Suas listas nunca saem do seu aparelho
+          {t("privacy.badge")}
         </p>
         <h1 className="text-gradient-brand mt-5 pb-1 text-3xl font-bold tracking-tight sm:text-4xl">
-          Política de Privacidade
+          {t("privacy.title")}
         </h1>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Em vigor a partir de 29 de setembro de 2026. Em resumo: <strong className="text-foreground">não coletamos nada</strong> —
-          nem listas, nem e-mails, nem informações sobre você.
-        </p>
+        <p className="mt-4 text-sm text-muted-foreground">{t("privacy.intro")}</p>
 
-        <Section title="1. Nenhum dado é enviado para servidores">
-          <p>
-            Todo o funcionamento do site acontece dentro do seu próprio navegador. As listas de
-            seguidores e de quem você segue são lidas, comparadas e exibidas localmente, no seu
-            aparelho. Elas nunca são transmitidas para nenhum servidor nosso ou de terceiros.
-          </p>
-          <p>
-            Quando você fecha ou recarrega a página, tudo que você colou é apagado automaticamente —
-            não existe nenhum banco de dados com as suas informações.
-          </p>
-        </Section>
-
-        <Section title="2. Não pedimos cadastro, login ou e-mail">
-          <p>
-            O site não tem conta, não pede senha do Instagram e não pede e-mail. Nenhum formulário
-            seu é armazenado em lugar nenhum.
-          </p>
-        </Section>
-
-        <Section title="3. Os arquivos que você carrega">
-          <p>
-            Os arquivos do Instagram (<strong className="text-foreground">followers_1.json</strong>,{" "}
-            <strong className="text-foreground">following.json</strong> e similares) são abertos
-            apenas no seu navegador, para extrair os nomes de usuário. Esse arquivo nunca é enviado
-            para a internet — a leitura acontece inteiramente no seu aparelho.
-          </p>
-        </Section>
-
-        <Section title="4. Cookies e rastreamento">
-          <p>
-            O site não usa cookies de análise, publicidade ou rastreamento. Não instalamos
-            ferramentas de métricas de terceiros que coletem dados sobre você.
-          </p>
-        </Section>
-
-        <Section title="5. Compartilhamento com terceiros">
-          <p>
-            Como nenhum dado pessoal é coletado, também não há nada para compartilhar, vender ou
-            repass a ninguém.
-          </p>
-        </Section>
-
-        <Section title="6. Seus direitos (LGPD)">
-          <p>
-            Como não coletamos nem armazenamos dados pessoais, não existe informação sua para
-            consultar, corrigir ou excluir — já que nada fica guardado. Você mantém controle total:
-            o que você cola no site existe apenas na memória do seu navegador e desaparece quando a
-            página é fechada.
-          </p>
-        </Section>
-
-        <Section title="7. Mudanças nesta política">
-          <p>
-            Se algum dia o funcionamento mudar a ponto de coletar dados, esta página será atualizada
-            e a nova data de vigência aparecerá aqui.
-          </p>
-        </Section>
+        {SECTIONS.map((section) => (
+          <Section key={section.title} title={t(section.title)}>
+            {section.paragraphs.map((p) => (
+              <p key={p}>{t(p)}</p>
+            ))}
+          </Section>
+        ))}
 
         <div className="mt-10 rounded-xl border border-border bg-card p-5">
           <p className="text-sm text-muted-foreground">
-            Ficou com dúvida? Confira as{" "}
+            {t("privacy.footer1")}{" "}
             <Link to="/faq" className="font-medium text-primary underline-offset-4 hover:underline">
-              perguntas frequentes
+              {t("privacy.footerFaq")}
             </Link>{" "}
-            ou leia os{" "}
+            {t("privacy.footerOr")}{" "}
             <Link to="/termos" className="font-medium text-primary underline-offset-4 hover:underline">
-              Termos de Uso
+              {t("privacy.footerTerms")}
             </Link>
             .
           </p>
