@@ -83,7 +83,7 @@ function ExportarPage() {
       icon: k.icon,
       title: t(k.title),
       text: t(k.text),
-      tip: k.tip ? t(k.tip) : undefined,
+      ...(k.tip ? { tip: t(k.tip) } : {}),
     }));
 
   const finalStep: Step = {
