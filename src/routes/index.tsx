@@ -20,6 +20,7 @@ import { StatBadge } from "@/components/StatBadge";
 import { ResultsList } from "@/components/ResultsList";
 import { AnalyzingPanel } from "@/components/AnalyzingPanel";
 import { ZipDropZone } from "@/components/ZipDropZone";
+import { useLanguage } from "@/lib/i18n";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
@@ -55,6 +56,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { t, locale } = useLanguage();
   const [followersRaw, setFollowersRaw] = useState("");
   const [followingRaw, setFollowingRaw] = useState("");
   const [result, setResult] = useState<{
@@ -112,41 +114,42 @@ function Index() {
         <header className="text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
             <Instagram className="size-3.5 text-primary" />
-            100% no seu navegador — nada é enviado para servidores
+            {t("home.badge")}
           </span>
           <h1 className="text-gradient-brand mt-5 pb-1 text-4xl leading-[1.15] font-bold tracking-tight sm:text-5xl">
-            Quem não te segue de volta?
+            {t("home.title")}
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground sm:text-base">
-            {DESCRIPTION}
+            {t("home.description")}
           </p>
           <Link
             to="/exportar"
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Não tem as listas? Veja como exportar do Instagram →
+            {t("home.exportLink")}
           </Link>
           <Link
             to="/pedidos"
             className="mt-2 block text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Veja quem você pediu para seguir e ainda está pendente →
+            {t("home.requestsLink")}
           </Link>
         </header>
 
         <Alert className="mt-2 border-primary/30 bg-card">
           <AlertTriangle className="size-4 text-primary" />
-          <AlertTitle className="text-foreground">Verifique o nome dos arquivos</AlertTitle>
+          <AlertTitle className="text-foreground">{t("home.alertTitle")}</AlertTitle>
           <AlertDescription className="text-muted-foreground">
-            Confira se o arquivo carregado é o certo:{" "}
-            <strong className="font-medium text-foreground">followers_1.json</strong> para "Quem te
-            segue" e <strong className="font-medium text-foreground">following.json</strong> para
-            "Quem você segue". Se você tem mais de 10 mil seguidores, o Instagram cria também{" "}
+            {t("home.alertBody1")}{" "}
+            <strong className="font-medium text-foreground">followers_1.json</strong>{" "}
+            {t("home.alertFor")} "{t("home.alertFollowers")}" {t("home.alertFor")}{" "}
+            <strong className="font-medium text-foreground">following.json</strong>{" "}
+            {t("home.alertFor")} "{t("home.alertFollowing")}". {t("home.alertBody2")}{" "}
             <strong className="font-medium text-foreground">followers_2.json</strong>,{" "}
-            <strong className="font-medium text-foreground">followers_3.json</strong>… — carregue
-            todos em "Quem te segue", senão a conta sai errada. Não tem os arquivos?{" "}
+            <strong className="font-medium text-foreground">followers_3.json</strong>…{" "}
+            {t("home.alertBody3")}{" "}
             <Link to="/exportar" className="font-medium text-primary underline-offset-4 hover:underline">
-              Veja como exportar do Instagram →
+              {t("home.alertLink")}
             </Link>
           </AlertDescription>
         </Alert>
@@ -162,14 +165,14 @@ function Index() {
         />
 
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          …ou, se preferir, envie os arquivos .json separados abaixo:
+          {t("home.orSeparate")}
         </p>
 
         <section className="mt-4 grid gap-4 md:grid-cols-2">
           <ListInput
-            label="Quem te segue (Seguidores)"
-            fileName="followers_1.json, followers_2.json…"
-            hint="Mais de 10 mil seguidores? O Instagram divide em vários arquivos — selecione todos juntos (Ctrl ou Shift + clique). Repetidos são removidos. Ou envie manualmente, um arquivo de cada vez — cada novo arquivo é somado ao anterior."
+            label={t("home.followersLabel")}
+            fileName={t("home.followersFile")}
+            hint={t("home.followersHint")}
             icon={Users}
             value={followersRaw}
             count={previewFollowers.length}
@@ -178,8 +181,8 @@ function Index() {
             onExport={() => downloadUsernames(previewFollowers, "seguidores.txt")}
           />
           <ListInput
-            label="Quem você segue (Seguindo)"
-            fileName="following.json"
+            label={t("home.followingLabel")}
+            fileName={t("home.followingFile")}
             icon={UserPlus}
             value={followingRaw}
             count={previewFollowing.length}
@@ -198,16 +201,14 @@ function Index() {
           >
             {analyzing ? (
               <>
-                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> Analisando…
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" /> {t("home.analyzing")}
               </>
             ) : (
-              "Analisar listas"
+              t("home.analyze")
             )}
           </Button>
           <p className="text-xs text-muted-foreground">
-            {canAnalyze
-              ? "Comparação instantânea, mesmo com listas enormes."
-              : "Cole as duas listas para liberar a análise."}
+            {canAnalyze ? t("home.readyHint") : t("home.pasteHint")}
           </p>
         </div>
 
@@ -224,10 +225,10 @@ function Index() {
           <section className="mt-12" aria-live="polite">
             <Separator className="mb-10" />
             <div className="grid gap-3 sm:grid-cols-3">
-              <StatBadge label="Seguidores" value={result.followers.length} icon={Users} />
-              <StatBadge label="Seguindo" value={result.following.length} icon={UserPlus} />
+              <StatBadge label={t("home.statFollowers")} value={result.followers.length} icon={Users} />
+              <StatBadge label={t("home.statFollowing")} value={result.following.length} icon={UserPlus} />
               <StatBadge
-                label="Não te seguem de volta"
+                label={t("home.statNotBack")}
                 value={result.notBack.length}
                 icon={UserMinus}
                 tone="primary"
@@ -235,7 +236,7 @@ function Index() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-foreground">Não seguem de volta</h2>
+              <h2 className="text-lg font-semibold text-foreground">{t("home.resultsTitle")}</h2>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
@@ -243,24 +244,24 @@ function Index() {
                   onClick={() => downloadUsernames(result.notBack, "nao-seguidores.txt")}
                   disabled={result.notBack.length === 0}
                 >
-                  <Download className="size-4" /> Exportar não seguidores
+                  <Download className="size-4" /> {t("home.exportNotBack")}
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => downloadUsernames(result.followers, "seguidores.txt")}
                 >
-                  <Download className="size-4" /> Seguidores
+                  <Download className="size-4" /> {t("home.statFollowers")}
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => downloadUsernames(result.following, "seguindo.txt")}
                 >
-                  <Download className="size-4" /> Seguindo
+                  <Download className="size-4" /> {t("home.statFollowing")}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={handleReset}>
-                  Limpar tudo
+                  {t("home.clearAll")}
                 </Button>
               </div>
             </div>
@@ -271,14 +272,11 @@ function Index() {
                 notice={
                   <Alert className="border-primary/30 bg-card">
                     <Info className="size-4 text-primary" />
-                    <AlertTitle className="text-foreground">Perfil desativado?</AlertTitle>
+                    <AlertTitle className="text-foreground">{t("home.deactivatedTitle")}</AlertTitle>
                     <AlertDescription className="text-muted-foreground">
-                      Ao abrir um perfil, se o Instagram mostrar{" "}
-                      <strong className="text-foreground">
-                        "Esta página não está disponível"
-                      </strong>
-                      , esse perfil pode estar desativado ou ter sido excluído — nesse caso ele não
-                      é alguém que deixou de te seguir.
+                      {t("home.deactivatedBody1")}{" "}
+                      <strong className="text-foreground">{t("home.deactivatedQuote")}</strong>
+                      {t("home.deactivatedBody2")}
                     </AlertDescription>
                   </Alert>
                 }
@@ -314,6 +312,7 @@ function ListInput({
   onChange,
   onExport,
 }: ListInputProps) {
+  const { t, locale } = useLanguage();
   const id = `list-${label.replace(/\s+/g, "-").toLowerCase()}`;
   const fileRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
@@ -333,12 +332,12 @@ function ListInput({
       );
       const merged = parts.filter(Boolean).join("\n");
       if (!merged.trim()) {
-        setError("Nenhum perfil encontrado no arquivo.");
+        setError(t("home.noProfiles"));
         return;
       }
       onChange(value.trim() ? `${value}\n${merged}` : merged);
     } catch {
-      setError("Não foi possível ler o arquivo.");
+      setError(t("home.readError"));
     } finally {
       setLoading(false);
     }
@@ -374,23 +373,23 @@ function ListInput({
           {label}
         </label>
         <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground tabular-nums">
-          {count.toLocaleString("pt-BR")} @
+          {count.toLocaleString(locale)} @
         </span>
       </div>
         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
           <FileText className="size-3.5 text-primary" />
-          Arquivo do Instagram: <code className="font-mono text-foreground">{fileName}</code>
+          {t("home.instagramFile")} <code className="font-mono text-foreground">{fileName}</code>
         </p>
         {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
         <Textarea
           id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Cole aqui o texto copiado do Instagram…"
+        placeholder={t("home.pastePlaceholder")}
         className="mt-3 min-h-56 resize-y font-mono text-xs"
       />
       <p className="mt-2 text-xs text-muted-foreground">
-        Dica: você também pode arrastar o arquivo para dentro desta caixa.
+        {t("home.dragTip")}
       </p>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <input
@@ -399,7 +398,7 @@ function ListInput({
           multiple
           className="hidden"
           onChange={handleFiles}
-          aria-label={`Carregar arquivo: ${label}`}
+          aria-label={`${t("home.loadFile")}: ${label}`}
         />
         <Button
           variant="outline"
@@ -408,10 +407,10 @@ function ListInput({
           disabled={loading}
         >
           {loading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
-          Carregar arquivo
+          {t("home.loadFile")}
         </Button>
         <Button variant="outline" size="sm" onClick={onExport} disabled={count === 0}>
-          <Download className="size-4" /> Exportar lista
+          <Download className="size-4" /> {t("home.exportList")}
         </Button>
       </div>
       {error && <p className="mt-2 text-xs text-destructive">{error}</p>}

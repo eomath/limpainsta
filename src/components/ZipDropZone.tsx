@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { FileArchive, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/lib/i18n";
 import { extractUsernamesFromZip, isZipFile, parseUsernames } from "@/lib/instagram";
 
 export interface ZipDropZoneProps {
@@ -18,6 +19,7 @@ const isRequestsMode = (p: ZipDropZoneProps): p is ZipDropZoneProps & { requests
 
 /** Accepts the whole Instagram export ZIP: fills both lists at once (home) or extracts follow requests (/pedidos). */
 export function ZipDropZone(props: ZipDropZoneProps) {
+  const { t, locale } = useLanguage();
   const ref = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -29,21 +31,22 @@ export function ZipDropZone(props: ZipDropZoneProps) {
     setMessage(null);
     try {
       if (!(await isZipFile(file))) {
-        setMessage({ ok: false, text: "Esse arquivo não é um .zip. Envie o ZIP baixado do Instagram." });
+        setMessage({ ok: false, text: t("zip.notZip") });
         return;
       }
       if (isRequestsMode(props)) {
         const requests = await extractUsernamesFromZip(file, props.requestsPattern);
         if (!requests.trim()) {
-          setMessage({
-            ok: false,
-            text: "Não achamos pedidos nesse ZIP. Confira se o ZIP contém pending_follow_requests (exporte “Seguidores e seguindo”).",
-          });
+          setMessage({ ok: false, text: t("zip.noRequests") });
           return;
         }
         props.onRequestLoaded(requests);
-        const n = parseUsernames(requests).length.toLocaleString("pt-BR");
-        setMessage({ ok: true, text: `Pronto! ${n} ${parseUsernames(requests).length === 1 ? "pedido" : "pedidos"} carregados.` });
+        const count = parseUsernames(requests).length;
+        const n = count.toLocaleString(locale);
+        setMessage({
+          ok: true,
+          text: `${t("zip.doneRequests1")} ${n} ${count === 1 ? t("zip.doneRequests2") : t("zip.doneRequests2Plural")}`,
+        });
         return;
       }
       const [followers, following] = await Promise.all([
@@ -51,18 +54,18 @@ export function ZipDropZone(props: ZipDropZoneProps) {
         extractUsernamesFromZip(file, props.followingPattern!),
       ]);
       if (!followers.trim() && !following.trim()) {
-        setMessage({
-          ok: false,
-          text: "Não achamos seguidores nem seguindo nesse ZIP. Confira se exportou “Seguidores e seguindo”.",
-        });
+        setMessage({ ok: false, text: t("zip.noLists") });
         return;
       }
       props.onLoaded!(followers, following);
-      const a = parseUsernames(followers).length.toLocaleString("pt-BR");
-      const b = parseUsernames(following).length.toLocaleString("pt-BR");
-      setMessage({ ok: true, text: `Pronto! ${a} seguidores e ${b} seguindo carregados.` });
+      const a = parseUsernames(followers).length.toLocaleString(locale);
+      const b = parseUsernames(following).length.toLocaleString(locale);
+      setMessage({
+        ok: true,
+        text: `${t("zip.doneLists1")} ${a} ${t("zip.doneLists2")} ${b} ${t("zip.doneLists3")}`,
+      });
     } catch {
-      setMessage({ ok: false, text: "Não foi possível abrir o ZIP." });
+      setMessage({ ok: false, text: t("zip.openError") });
     } finally {
       setLoading(false);
     }
@@ -86,18 +89,16 @@ export function ZipDropZone(props: ZipDropZoneProps) {
     >
       <FileArchive className="mx-auto size-8 text-primary" aria-hidden />
       <p className="mt-2 text-sm font-medium text-foreground">
-        Jeito mais fácil: envie o arquivo .zip do Instagram (beta)
+        {t("zip.title")}
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        {isRequestsMode(props)
-          ? "Não precisa abrir as pastas — encontramos seus pedidos para seguir sozinhos. Arraste aqui ou clique."
-          : "Não precisa abrir as pastas — encontramos seguidores e seguindo sozinhos. Arraste aqui ou clique."}
+        {isRequestsMode(props) ? t("zip.hintRequests") : t("zip.hintFollowers")}
       </p>
       <input
         ref={ref}
         type="file"
         className="hidden"
-        aria-label={isRequestsMode(props) ? "Enviar ZIP do Instagram para pedidos" : "Enviar ZIP do Instagram"}
+        aria-label={isRequestsMode(props) ? t("zip.ariaRequests") : t("zip.ariaFollowers")}
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
@@ -106,7 +107,7 @@ export function ZipDropZone(props: ZipDropZoneProps) {
       />
       <Button className="mt-4" onClick={() => ref.current?.click()} disabled={loading}>
         {loading ? <Loader2 className="size-4 animate-spin" /> : <FileArchive className="size-4" />}
-        {loading ? "Abrindo ZIP…" : "Enviar ZIP"}
+        {loading ? t("zip.opening") : t("zip.button")}
       </Button>
       {message && (
         <p className={`mt-3 text-xs ${message.ok ? "text-primary" : "text-destructive"}`}>{message.text}</p>

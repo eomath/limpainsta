@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export interface UsernameCardProps extends React.ComponentProps<"div"> {
@@ -7,6 +8,7 @@ export interface UsernameCardProps extends React.ComponentProps<"div"> {
 }
 
 export function UsernameCard({ username, className, ...props }: UsernameCardProps) {
+  const { t } = useLanguage();
   return (
     <div
       className={cn(
@@ -24,10 +26,10 @@ export function UsernameCard({ username, className, ...props }: UsernameCardProp
         target="_blank"
         rel="noopener noreferrer external"
         referrerPolicy="no-referrer"
-        aria-label={`Abrir o perfil de @${username} no Instagram`}
+        aria-label={`${t("card.openAria1")}${username}${t("card.openAria2")}`}
         className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        Ver perfil
+        {t("card.viewProfile")}
         <ExternalLink className="size-3.5" />
       </a>
     </div>

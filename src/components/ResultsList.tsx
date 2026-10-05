@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { UsernameCard } from "@/components/UsernameCard";
 import { OneByOneMode } from "@/components/OneByOneMode";
+import { useLanguage } from "@/lib/i18n";
 
 export interface ResultsListProps {
   usernames: readonly string[];
@@ -18,6 +19,7 @@ export interface ResultsListProps {
  * An optional (off by default) "one by one" mode walks through profiles.
  */
 export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListProps) {
+  const { t, locale } = useLanguage();
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(pageSize);
   const [oneByOne, setOneByOne] = useState(false);
@@ -40,9 +42,9 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
       <div className="rounded-xl border border-border bg-card p-10 text-center">
         <UserMinus className="mx-auto size-8 text-muted-foreground" />
         <p className="mt-3 text-sm font-medium text-foreground">
-          Todos que você segue também te seguem de volta
+          {t("results.allBack")}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">Nada a fazer por aqui.</p>
+        <p className="mt-1 text-xs text-muted-foreground">{t("results.nothingToDo")}</p>
       </div>
     );
   }
@@ -57,7 +59,7 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
           onClick={() => setOneByOne((v) => !v)}
         >
           <ListOrdered className="size-4" />
-          {oneByOne ? "Voltar para a lista" : "Modo um por vez"}
+          {oneByOne ? t("results.backToList") : t("results.oneByOne")}
         </Button>
       </div>
       {notice && <div>{notice}</div>}
@@ -73,8 +75,8 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
             setQuery(event.target.value);
             setVisible(pageSize);
           }}
-          placeholder="Buscar um @ na lista"
-          aria-label="Buscar um perfil nos resultados"
+          placeholder={t("results.searchPlaceholder")}
+          aria-label={t("results.searchAria")}
           className="pl-9"
         />
       </div>
@@ -87,14 +89,14 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
 
       {shown.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          Nenhum perfil encontrado para “{query}”.
+          {t("results.noMatch")} “{query}”.
         </p>
       )}
 
       {visible < filtered.length && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setVisible((v) => v + pageSize)}>
-            Mostrar mais ({filtered.length - visible} restantes)
+            {t("results.showMore")} ({(filtered.length - visible).toLocaleString(locale)} {t("results.remaining")})
           </Button>
         </div>
       )}

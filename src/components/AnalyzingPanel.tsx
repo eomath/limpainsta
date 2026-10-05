@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Check, Circle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages";
 
-const STEPS = [
-  "Lendo quem te segue…",
-  "Lendo quem você segue…",
-  "Comparando as duas listas…",
-  "Separando quem não te segue de volta…",
+const STEP_KEYS: MessageKey[] = [
+  "analyzing.step1",
+  "analyzing.step2",
+  "analyzing.step3",
+  "analyzing.step4",
 ];
 
 const SKELETON_KEYS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"];
@@ -28,23 +30,24 @@ export function AnalyzingPanel({
   following,
   stepMs = 600,
 }: AnalyzingPanelProps) {
+  const { t, locale } = useLanguage();
   const [step, setStep] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setStep((current) => (current < STEPS.length - 1 ? current + 1 : current));
+      setStep((current) => (current < STEP_KEYS.length - 1 ? current + 1 : current));
     }, stepMs);
     return () => window.clearInterval(id);
   }, [stepMs]);
 
-  const progress = ((step + 1) / STEPS.length) * 100;
+  const progress = ((step + 1) / STEP_KEYS.length) * 100;
 
   return (
     <section
       className="shadow-card animate-enter rounded-2xl border border-border bg-card p-5 sm:p-7"
       role="status"
       aria-live="polite"
-      aria-label="Analisando suas listas"
+      aria-label={t("analyzing.aria")}
     >
       <div className="flex items-center gap-3">
         <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary">
@@ -53,14 +56,14 @@ export function AnalyzingPanel({
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
-            Analisando suas listas…
+            {t("analyzing.title")}
           </p>
           <p className="truncate text-xs text-muted-foreground">
-            Nada sai do seu navegador.
+            {t("analyzing.subtitle")}
           </p>
         </div>
         <span className="ml-auto shrink-0 rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground tabular-nums">
-          {(followers + following).toLocaleString("pt-BR")} @
+          {(followers + following).toLocaleString(locale)} @
         </span>
       </div>
 
@@ -78,12 +81,12 @@ export function AnalyzingPanel({
       </div>
 
       <ul className="mt-5 space-y-2">
-        {STEPS.map((label, index) => {
+        {STEP_KEYS.map((key, index) => {
           const done = index < step;
           const active = index === step;
           return (
             <li
-              key={label}
+              key={key}
               className={cn(
                 "flex items-center gap-2 text-xs transition-colors duration-200",
                 done && "text-muted-foreground",
@@ -98,7 +101,7 @@ export function AnalyzingPanel({
               ) : (
                 <Circle className="size-4 shrink-0" />
               )}
-              <span>{label}</span>
+              <span>{t(key)}</span>
             </li>
           );
         })}
