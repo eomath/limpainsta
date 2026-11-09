@@ -21,6 +21,7 @@ import { ResultsList } from "@/components/ResultsList";
 import { AnalyzingPanel } from "@/components/AnalyzingPanel";
 import { ZipDropZone } from "@/components/ZipDropZone";
 import { useLanguage } from "@/lib/i18n";
+import { useDeactivated } from "@/hooks/use-deactivated";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
@@ -57,6 +58,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { t, locale } = useLanguage();
+  const { marked: deactivatedSet, toggle: toggleDeactivated } = useDeactivated();
   const [followersRaw, setFollowersRaw] = useState("");
   const [followingRaw, setFollowingRaw] = useState("");
   const [result, setResult] = useState<{
