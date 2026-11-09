@@ -109,6 +109,11 @@ const pt = {
   "results.noMatch": "Nenhum perfil encontrado para",
   "results.showMore": "Mostrar mais",
   "results.remaining": "restantes",
+  "results.onlyActive": "Mostrar só perfis ativos",
+  "results.hiddenDeactivated": "desativados ocultos",
+  "card.markDeactivated": "Marcar como desativado",
+  "card.unmarkDeactivated": "Desmarcar desativado",
+  "card.deactivatedBadge": "Desativado",
 
   // ---- One by one mode ----
   "onebyone.title": "Modo um por vez",
@@ -471,6 +476,11 @@ const en: Record<MessageKey, string> = {
   "results.noMatch": "No profile found for",
   "results.showMore": "Show more",
   "results.remaining": "remaining",
+  "results.onlyActive": "Show only active profiles",
+  "results.hiddenDeactivated": "deactivated hidden",
+  "card.markDeactivated": "Mark as deactivated",
+  "card.unmarkDeactivated": "Unmark deactivated",
+  "card.deactivatedBadge": "Deactivated",
 
   // ---- One by one mode ----
   "onebyone.title": "One by one mode",

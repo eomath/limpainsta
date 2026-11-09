@@ -241,7 +241,7 @@ function Index() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => downloadUsernames(result.notBack, "nao-seguidores.txt")}
+                  onClick={() => downloadUsernames(result.notBack.filter((u) => !deactivatedSet.has(u)), "nao-seguidores.txt")}
                   disabled={result.notBack.length === 0}
                 >
                   <Download className="size-4" /> {t("home.exportNotBack")}
@@ -269,6 +269,8 @@ function Index() {
             <div className="mt-5">
               <ResultsList
                 usernames={result.notBack}
+                deactivated={deactivatedSet}
+                onToggleDeactivated={toggleDeactivated}
                 notice={
                   <Alert className="border-primary/30 bg-card">
                     <Info className="size-4 text-primary" />
