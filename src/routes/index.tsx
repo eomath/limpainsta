@@ -21,6 +21,7 @@ import { ResultsList } from "@/components/ResultsList";
 import { AnalyzingPanel } from "@/components/AnalyzingPanel";
 import { ZipDropZone } from "@/components/ZipDropZone";
 import { useLanguage } from "@/lib/i18n";
+import { useDeactivated } from "@/hooks/use-deactivated";
 import {
   downloadUsernames,
   extractUsernamesFromFile,
@@ -57,6 +58,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { t, locale } = useLanguage();
+  const { marked: deactivatedSet, toggle: toggleDeactivated } = useDeactivated();
   const [followersRaw, setFollowersRaw] = useState("");
   const [followingRaw, setFollowingRaw] = useState("");
   const [result, setResult] = useState<{
@@ -241,7 +243,7 @@ function Index() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => downloadUsernames(result.notBack, "nao-seguidores.txt")}
+                  onClick={() => downloadUsernames(result.notBack.filter((u) => !deactivatedSet.has(u)), "nao-seguidores.txt")}
                   disabled={result.notBack.length === 0}
                 >
                   <Download className="size-4" /> {t("home.exportNotBack")}
@@ -269,6 +271,8 @@ function Index() {
             <div className="mt-5">
               <ResultsList
                 usernames={result.notBack}
+                deactivated={deactivatedSet}
+                onToggleDeactivated={toggleDeactivated}
                 notice={
                   <Alert className="border-primary/30 bg-card">
                     <Info className="size-4 text-primary" />

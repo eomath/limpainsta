@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Ban, ExternalLink, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { useLanguage } from "@/lib/i18n";
 
 export interface OneByOneModeProps {
   usernames: readonly string[];
+  onMarkDeactivated?: (username: string) => void;
 }
 
 /**
@@ -13,7 +14,7 @@ export interface OneByOneModeProps {
  * unfollows it manually on Instagram, then moves to the next one.
  * Nothing is automated on Instagram's side.
  */
-export function OneByOneMode({ usernames }: OneByOneModeProps) {
+export function OneByOneMode({ usernames, onMarkDeactivated }: OneByOneModeProps) {
   const { t, locale } = useLanguage();
   const [index, setIndex] = useState(0);
   const total = usernames.length;
@@ -71,6 +72,19 @@ export function OneByOneMode({ usernames }: OneByOneModeProps) {
             <Button size="sm" onClick={openCurrent} className="bg-gradient-brand text-primary-foreground">
               <ExternalLink className="size-4" /> {t("onebyone.open")}
             </Button>
+            {onMarkDeactivated && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  // Marking hides the profile from the list, so the next
+                  // one slides into this same index.
+                  onMarkDeactivated(current);
+                }}
+              >
+                <Ban className="size-4" /> {t("card.markDeactivated")}
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={() => setIndex((i) => i + 1)}>
               {t("onebyone.next")} <ArrowRight className="size-4" />
             </Button>

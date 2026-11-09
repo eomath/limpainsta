@@ -11,6 +11,9 @@ export interface ResultsListProps {
   pageSize?: number;
   /** Optional callout shown inside the list area, above the search bar. */
   notice?: ReactNode;
+  /** Profiles manually marked as deactivated. */
+  deactivated?: ReadonlySet<string>;
+  onToggleDeactivated?: (username: string) => void;
 }
 
 /**
@@ -18,11 +21,24 @@ export interface ResultsListProps {
  * so lists with tens of thousands of entries stay responsive.
  * An optional (off by default) "one by one" mode walks through profiles.
  */
-export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListProps) {
+export function ResultsList({
+  usernames: allUsernames,
+  pageSize = 200,
+  notice,
+  deactivated,
+  onToggleDeactivated,
+}: ResultsListProps) {
   const { t, locale } = useLanguage();
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(pageSize);
   const [oneByOne, setOneByOne] = useState(false);
+  const [onlyActive, setOnlyActive] = useState(true);
+
+  const hiddenCount = deactivated ? allUsernames.filter((u) => deactivated.has(u)).length : 0;
+  const usernames = useMemo(
+    () => (onlyActive && deactivated ? allUsernames.filter((u) => !deactivated.has(u)) : allUsernames),
+    [allUsernames, deactivated, onlyActive],
+  );
 
   const filtered = useMemo(() => {
     // Normalize: ignore "@", spaces, profile URLs and letter case.
@@ -37,7 +53,7 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
 
   const shown = filtered.slice(0, visible);
 
-  if (usernames.length === 0) {
+  if (allUsernames.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card p-10 text-center">
         <UserMinus className="mx-auto size-8 text-muted-foreground" />
@@ -51,7 +67,21 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {deactivated && (
+          <Button
+            variant={onlyActive ? "default" : "outline"}
+            size="sm"
+            aria-pressed={onlyActive}
+            onClick={() => {
+              setOnlyActive((v) => !v);
+              setVisible(pageSize);
+            }}
+          >
+            {t("results.onlyActive")}
+            {hiddenCount > 0 && ` · ${hiddenCount.toLocaleString(locale)} ${t("results.hiddenDeactivated")}`}
+          </Button>
+        )}
         <Button
           variant={oneByOne ? "default" : "outline"}
           size="sm"
@@ -64,7 +94,10 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
       </div>
       {notice && <div>{notice}</div>}
       {oneByOne ? (
-        <OneByOneMode usernames={filtered} />
+        <OneByOneMode
+          usernames={filtered}
+          {...(onToggleDeactivated ? { onMarkDeactivated: onToggleDeactivated } : {})}
+        />
       ) : (
       <>
       <div className="relative">
@@ -83,7 +116,12 @@ export function ResultsList({ usernames, pageSize = 200, notice }: ResultsListPr
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((username) => (
-          <UsernameCard key={username} username={username} />
+          <UsernameCard
+            key={username}
+            username={username}
+            deactivated={deactivated?.has(username) ?? false}
+            {...(onToggleDeactivated ? { onToggleDeactivated } : {})}
+          />
         ))}
       </div>
 
